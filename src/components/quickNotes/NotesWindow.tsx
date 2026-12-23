@@ -9,6 +9,7 @@ import { AlertCircle, Circle, KeyRound, Loader2, Lock, Mic, Network, Pin, Plus, 
 import { Segmented, SearchField } from '../../modules/cskh/components/apple';
 import { errText, listTrash, restoreNote } from '../../lib/quickNotes/api';
 import { PALETTE } from '../../lib/quickNotes/colors';
+import { retryWithSession } from '../../lib/session/relogin';
 import {
   checklistCount, displayTitle, hasAllTags, isMindmap, listOrder, mindmapCount, noteMatches, notePreview, relativeTime, tagCounts,
 } from '../../lib/quickNotes/noteText';
@@ -247,7 +248,7 @@ export default function NotesWindow({
           <div className="mx-1 mb-2 flex items-start gap-2 rounded-[10px] bg-[#FF3B30]/10 px-3 py-2 text-[12.5px] text-[#B0000F]">
             <AlertCircle size={14} className="mt-0.5 shrink-0" />
             <span className="flex-1">{trashErr ?? store.error}</span>
-            {!trashErr && <button type="button" onClick={() => void store.reload()} className="shrink-0 font-semibold underline">Thử lại</button>}
+            {!trashErr && <button type="button" onClick={() => void retryWithSession(store.error, store.reload)} className="shrink-0 font-semibold underline">Thử lại</button>}
           </div>
         )}
         {tab === 'trash' && trash === null ? (

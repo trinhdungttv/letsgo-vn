@@ -45,6 +45,7 @@ import QuickNotesDock from './components/quickNotes/QuickNotesDock';
 import { CskhQuickButton } from './components/workspace/CskhQuickButton';
 import CareAutomationRunner from './modules/cskh/CareAutomationRunner';
 import LaborReminderRunner from './pages/market/sources/LaborReminderRunner';
+import SessionGate from './components/session/SessionGate';
 import ReleaseUpdatePrompt from './components/ReleaseUpdatePrompt';
 import { VoiceRecorderProvider } from './components/voice/VoiceRecorderProvider';
 import { OFFICE_PAGES, isOfficePage } from './modules/office-rental/pages';
@@ -579,6 +580,8 @@ export default function App() {
       </VoiceRecorderProvider>
       {/* Ngoài AppInner để hiện ở mọi màn hình (kể cả đăng nhập / đang tải), không phụ thuộc đăng nhập */}
       <ReleaseUpdatePrompt />
+      {/* Hết phiên đăng nhập → popup nhập mã 4 số, dùng tiếp tại chỗ (migration 236) */}
+      <SessionGate />
     </AuthProvider>
   );
 }

@@ -2,6 +2,7 @@
 // Nạp toàn bộ bảng bds_* một lần (dữ liệu nhỏ), giữ trong bộ nhớ và ghi lại theo từng ô:
 // sửa → cập nhật giao diện ngay → debounce 400ms → upsert/xoá. Lỗi mạng giữ nguyên giá trị để Thử lại.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useSessionRenewed } from '../../../hooks/useSessionRenewed';
 import { useBeforeUnloadWarning } from '../../../hooks/useBeforeUnloadWarning';
 import type { CalcData, CalcFee, MonthKey } from '../lib/calc/types';
 import { currentMonthKey, monthRange, monthToDate, toMonthKey } from '../lib/calc/months';
@@ -290,6 +291,8 @@ export function OfficeDataProvider({ token, toast, children }: { token: string |
     setBdsToken(token);
     void load();
   }, [token, load]);
+  // Đang bị chặn vì hết phiên, vừa nhập mã 4 số xong → nạp lại (đang mở bình thường thì giữ nguyên, không nạp đè)
+  useSessionRenewed(() => { if (access !== 'ok') void load(); });
 
   // ── Ghi theo id ────────────────────────────────────────────────────────
   const insert = useCallback(async <T extends IdTable>(table: T, row: Partial<BdsTables[T]>) => {

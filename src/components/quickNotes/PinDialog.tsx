@@ -2,10 +2,10 @@
 // đổi mã, quên mã (đặt lại bằng mật khẩu đăng nhập). Esc = huỷ. Mã chỉ gửi lên server để so với bản băm — app
 // không lưu mã ở đâu cả.
 import { useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
 import { KeyRound, Loader2, Lock } from 'lucide-react';
 import { changePin, errText, LockError, lockStatus, resetPin, setPin } from '../../lib/quickNotes/api';
-import { cleanPin, isPin, PIN_LEN } from '../../lib/quickNotes/lock';
+import { isPin, PIN_LEN } from '../../lib/quickNotes/lock';
+import PinBoxes from './PinBoxes';
 
 export type PinRequest =
   /** Cần mã đúng mới chạy (mở khoá, xoá mục đang khoá) */
@@ -24,31 +24,6 @@ type Step =
   | { s: 'new'; via: 'set' | 'change' | 'reset'; old?: string; password?: string; first?: string };
 
 const SET_HINT = 'Mã dùng chung cho mọi ghi chú & sơ đồ của bạn, trên mọi máy. Chỉ lưu dạng mã hoá — không ai xem được mã, kể cả quản trị.';
-
-function PinBoxes({ value, onChange, onEnter, disabled, inputRef }: {
-  value: string;
-  onChange: (v: string) => void;
-  onEnter: () => void;
-  disabled: boolean;
-  inputRef: RefObject<HTMLInputElement>;
-}) {
-  return (
-    <div className="relative mx-auto mt-4 flex w-max justify-center gap-2.5">
-      {Array.from({ length: PIN_LEN }, (_, i) => (
-        <span key={i}
-          className={`w-11 h-12 rounded-[12px] flex items-center justify-center bg-black/[0.05] transition ${i === value.length && !disabled ? 'ring-2 ring-[#0071E3]/70' : ''}`}>
-          {i < value.length && <span className="w-2.5 h-2.5 rounded-full bg-[#1D1D1F]" />}
-        </span>
-      ))}
-      {/* Ô thật (trong suốt) phủ lên 4 ô: bàn phím số trên điện thoại, dán được, không gợi ý lưu mật khẩu */}
-      <input ref={inputRef} autoFocus value={value} disabled={disabled} aria-label="Mã 4 số"
-        inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={PIN_LEN}
-        onChange={e => onChange(cleanPin(e.target.value))}
-        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onEnter(); } }}
-        className="absolute inset-0 w-full h-full opacity-0 text-[16px] cursor-default" />
-    </div>
-  );
-}
 
 export default function PinDialog({ req, onClose, onDone }: {
   req: PinRequest;

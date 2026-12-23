@@ -4,6 +4,7 @@
 // Khoá chống xoá bằng mã 4 số (migration 196): khoá / mở khoá / đổi mã cũng đi qua quick_notes_rpc.
 import { supabase } from '../supabase';
 import { getStoredSessionToken } from '../sessionToken';
+import { apiFetch } from '../session/sessionRetry';
 import { isMissingFunction } from '../recruit/api';
 import { parseDoc } from './mindmap/parse';
 import { normTags } from './noteText';
@@ -169,7 +170,7 @@ async function audioApi<T>(body: Record<string, unknown>): Promise<T> {
   const token = getStoredSessionToken();
   let res: Response;
   try {
-    res = await fetch('/api/quick-notes-audio', {
+    res = await apiFetch('/api/quick-notes-audio', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
       body: JSON.stringify(body),
@@ -218,7 +219,7 @@ export async function transcribeRecording(
   const token = getStoredSessionToken();
   let res: Response;
   try {
-    res = await fetch('/api/quick-notes-transcribe', {
+    res = await apiFetch('/api/quick-notes-transcribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
       body: JSON.stringify({ recording_id: recordingId }),

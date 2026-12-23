@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
-import { AlertTriangle, Building, CheckCircle2, Loader2, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
-import { useAuth } from '../../../lib/auth';
+import { AlertTriangle, Building, CheckCircle2, Loader2, Lock, RefreshCw, ShieldAlert } from 'lucide-react';
+import { ensureSession } from '../../../lib/session/relogin';
 import { useHashTab } from '../../../hooks/useHashSubRoute';
 import { useOffice } from '../data/OfficeDataProvider';
 import { OFFICE_NAV, type OfficePage } from '../pages';
@@ -73,7 +73,6 @@ function SaveIndicator() {
 
 function Blocked() {
   const { access, loadError, reload, status } = useOffice();
-  const { logout } = useAuth();
   let body: ReactNode;
   if (status === 'error') {
     body = <><div className="font-semibold text-red-700 mb-1">Không tải được dữ liệu</div><div className="text-red-700/80 mb-3">{loadError}</div></>;
@@ -95,8 +94,8 @@ function Blocked() {
     body = (
       <>
         <div className="font-semibold mb-1">Phiên đăng nhập đã hết hạn</div>
-        <div className="text-gray-600 mb-3">Dữ liệu Văn phòng Orient cần phiên đăng nhập admin còn hạn (7 ngày). Hãy đăng xuất rồi đăng nhập lại.</div>
-        <button className={`${cls.btn} ${cls.primary} mb-2`} onClick={logout}><LogOut size={13} /> Đăng xuất</button>
+        <div className="text-gray-600 mb-3">Dữ liệu Văn phòng Orient cần phiên đăng nhập admin còn hạn (7 ngày). Nhập lại mã 4 số để dùng tiếp.</div>
+        <button className={`${cls.btn} ${cls.primary} mb-2`} onClick={() => void ensureSession({ kind: 'expired', force: true })}><Lock size={13} /> Nhập mã 4 số</button>
       </>
     );
   }

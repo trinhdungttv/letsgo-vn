@@ -5,6 +5,7 @@
 // Nét vẽ (annotations.ts) lưu theo hướng trong ảnh nên căn lại hướng Bắc không làm lệch.
 import { supabase } from '../supabase';
 import { getStoredSessionToken } from '../sessionToken';
+import { apiFetch } from '../session/sessionRetry';
 import { resizeImage } from '../imageResize';
 import { r2PutFiles, r2Status, R2_PATH_PREFIX } from '../r2Upload';
 import { isMissingTableError } from '../clientMaps/orgChart';
@@ -119,7 +120,7 @@ export async function importPanoLink(url: string, pick?: string): Promise<Import
   const token = getStoredSessionToken();
   let res: Response;
   try {
-    res = await fetch('/api/pano-import', {
+    res = await apiFetch('/api/pano-import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
       body: JSON.stringify({ url, pick }),
@@ -158,7 +159,7 @@ export async function importPanoLink(url: string, pick?: string): Promise<Import
 export async function readPanoLinkMeta(url: string, pick?: string): Promise<PanoMeta | null> {
   const token = getStoredSessionToken();
   try {
-    const res = await fetch('/api/pano-import', {
+    const res = await apiFetch('/api/pano-import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
       body: JSON.stringify({ url, pick, metaOnly: true }),

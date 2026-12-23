@@ -1,5 +1,6 @@
 import type { Client, FinanceRecord, CRMPipelineEntry } from './types';
 import { getStoredSessionToken } from './sessionToken';
+import { apiFetch } from './session/sessionRetry';
 import { formatCurrency, daysUntil } from './format';
 
 export interface ChatMessage {
@@ -30,7 +31,7 @@ async function generateContent(body: unknown): Promise<Response> {
     });
   }
   const token = getStoredSessionToken();
-  return fetch('/api/gemini', {
+  return apiFetch('/api/gemini', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
     body: JSON.stringify({ model: MODEL, body }),
@@ -118,7 +119,7 @@ function overloadedMessage(): string {
 
 // Chuyển lỗi HTTP từ Gemini thành thông báo lịch sự bằng tiếng Việt, thay vì hiển thị JSON thô.
 function friendlyErrorMessage(status: number, errBody: string): string {
-  if (status === 401) return 'Phiên đăng nhập đã hết hạn — đăng xuất rồi đăng nhập lại để dùng trợ lý AI.';
+  if (status === 401) return 'Phiên đăng nhập đã hết hạn — nhập lại mã 4 số (hoặc mật khẩu) để dùng trợ lý AI.';
   if (status === 429) return rateLimitMessage(errBody);
   if (status === 503) return overloadedMessage();
   return `Gemini API lỗi (${status}): ${errBody.slice(0, 200)}`;

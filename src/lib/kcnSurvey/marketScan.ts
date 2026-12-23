@@ -6,6 +6,7 @@
 //     "cung ứng / nhân lực / việc làm / tuyển dụng…" quanh KCN (Overpass) + tìm theo từ khoá (Photon). Thưa ở VN.
 //   - Google Maps (cần khoá Google Places API cài trên máy chủ — chưa cài): tìm theo bộ từ khoá tự lên.
 // Kết quả gộp trùng, đối chiếu với khách hàng / Pipeline / Thị trường / Đối thủ đã có. Phần đọc / gộp là hàm thuần.
+import { apiFetch } from '../session/sessionRetry';
 import type { LatLng } from '../geo';
 import type { Bounds } from './track';
 import { boundsAround, distM, distToShape } from './track';
@@ -231,7 +232,7 @@ export async function googleSearch(query: string, where: { rect?: Bounds; circle
     if (where.rect) body.rect = { low: { lat: where.rect.minLat, lng: where.rect.minLng }, high: { lat: where.rect.maxLat, lng: where.rect.maxLng } };
     else if (where.circle) body.circle = { lat: where.circle.center.lat, lng: where.circle.center.lng, radius: where.circle.radius };
     if (pageToken) body.pageToken = pageToken;
-    const res = await fetch('/api/places-search', {
+    const res = await apiFetch('/api/places-search', {
       method: 'POST', signal,
       headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
       body: JSON.stringify(body),

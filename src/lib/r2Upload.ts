@@ -2,6 +2,7 @@
 // /api/r2-upload rồi PUT thẳng file từ điện thoại lên R2 (không đi qua máy chủ của app). Chưa cài / lỗi → người gọi
 // tự lưu Supabase như cũ, nên không bao giờ mất ảnh vì R2.
 import { getStoredSessionToken } from './sessionToken';
+import { apiFetch } from './session/sessionRetry';
 
 export interface R2Status { enabled: boolean; publicUrl: string | null }
 
@@ -22,7 +23,7 @@ export interface R2File { key: string; blob: Blob; contentType: string }
 /** Tải các file lên R2, trả link công khai theo đúng thứ tự. Lỗi bất kỳ → ném lỗi (người gọi lưu Supabase thay). */
 export async function r2PutFiles(files: readonly R2File[]): Promise<string[]> {
   const token = getStoredSessionToken();
-  const res = await fetch('/api/r2-upload', {
+  const res = await apiFetch('/api/r2-upload', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
     body: JSON.stringify({ files: files.map(f => ({ key: f.key, contentType: f.contentType })) }),

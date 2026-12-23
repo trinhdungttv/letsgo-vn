@@ -141,7 +141,7 @@ export function errMsg(e: unknown): string {
     case '23505': return 'Tên/mã đã tồn tại — hãy đặt tên khác.';
     case '23514': return 'Giá trị không hợp lệ (âm hoặc ngoài khoảng cho phép).';
     case '23503': return 'Dữ liệu liên quan không còn tồn tại — hãy tải lại trang.';
-    case '42501': return 'Không có quyền ghi — phiên đăng nhập có thể đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.';
+    case '42501': return 'Không có quyền ghi — phiên đăng nhập có thể đã hết hạn. Tải lại trang rồi nhập mã 4 số.';
     case 'PGRST116': return 'Không lưu được (dòng không còn, hoặc phiên đăng nhập đã hết hạn).';
     case 'PGRST205':
     case '42P01': return 'Chưa có bảng dữ liệu — cần chạy migration trên Supabase.';

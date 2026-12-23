@@ -23,6 +23,7 @@ import {
   deleteRecording, errText, lockNote, lockStatus, markMindmapCleared, renameRecording, transcribeRecording, unlockNote, uploadRecording,
 } from '../../lib/quickNotes/api';
 import { PALETTE } from '../../lib/quickNotes/colors';
+import { retryWithSession } from '../../lib/session/relogin';
 import { DEFAULT_PLACE, loadPlace, savePlace, type LastPlace, type OpenPlace, type WinPlace } from '../../lib/quickNotes/lastPlace';
 import {
   baseMime, checklistCount, clockDate, displayTitle, formatDuration, isMindmap, meetingTemplate, mindmapCount, notePreview, railOrder,
@@ -733,7 +734,7 @@ export default function QuickNotesDock({ userId }: { userId: string }) {
                   </>
                 )}
                 {store.phase === 'error' && (
-                  <button type="button" onClick={() => void store.reload()} className="mt-2 text-[#0071E3] font-semibold">Thử lại</button>
+                  <button type="button" onClick={() => void retryWithSession(store.error, store.reload)} className="mt-2 text-[#0071E3] font-semibold">Thử lại</button>
                 )}
               </div>
             </div>

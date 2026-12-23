@@ -1,5 +1,6 @@
 // Toạ độ từ link Google Maps (port PRM hooks/useMapLink.ts): link đầy đủ đọc thẳng;
 // link rút gọn (maps.app.goo.gl) mở qua api/resolve-map (server, cần phiên đăng nhập).
+import { apiFetch } from '../../../lib/session/sessionRetry';
 import { useEffect, useMemo, useState } from 'react';
 import { extractLatLng, isShortMapLink, placeNameFromLink, placeQueryFromLink, type LatLng } from '../../../lib/cskh/nearby';
 
@@ -27,7 +28,7 @@ function resolveShort(url: string, token: string | null): Promise<Resolved | nul
   if (hit) return hit;
   const p = (async () => {
     try {
-      const res = await fetch('/api/resolve-map', {
+      const res = await apiFetch('/api/resolve-map', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { 'x-letsgo-token': token } : {}) },
         body: JSON.stringify({ url }),

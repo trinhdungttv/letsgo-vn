@@ -3,7 +3,8 @@ import { supabase } from './supabase';
 import type { AppUser, RolePermission } from './types';
 import { OFFICE_PAGES, OFFICE_PERMISSION_MODULE, isOfficePage } from '../modules/office-rental/pages';
 import { startGoogleLogin, completeGoogleLogin, hasGoogleRedirect } from './googleLogin';
-import { SESSION_TOKEN_KEY } from './sessionToken';
+import { SESSION_TOKEN_KEY, getStoredSessionToken } from './sessionToken';
+import { renewWithPin, type RenewResult } from './session/api';
 import { RECRUIT_ENABLED } from './featureFlags';
 import { setWriteGuardRole, isReadOnlyRole } from './writeGuard';
 
@@ -18,6 +19,8 @@ interface AuthContextValue {
   /** Lỗi của lần đăng nhập Google vừa quay về (vd email chưa được cấp quyền) */
   googleError: string | null;
   logout: () => void;
+  /** Hết phiên → gia hạn bằng mã 4 số (migration 236), giữ nguyên màn hình đang mở */
+  renewSession: (pin: string) => Promise<RenewResult>;
   loading: boolean;
   rolePermissions: RolePermission[];
   refreshRolePermissions: () => Promise<void>;
@@ -30,6 +33,7 @@ const AuthContext = createContext<AuthContextValue>({
   loginWithGoogle: async () => 'Not initialized',
   googleError: null,
   logout: () => {},
+  renewSession: async () => ({ ok: false, message: 'Not initialized', needPassword: false }),
   loading: true,
   rolePermissions: [],
   refreshRolePermissions: async () => {},
@@ -113,6 +117,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   };
 
+  const renewSession = async (pin: string): Promise<RenewResult> => {
+    const current = getStoredSessionToken();
+    if (!user || !current) return { ok: false, message: 'Nhập mật khẩu đăng nhập để tiếp tục.', needPassword: true };
+    const res = await renewWithPin(current, pin);
+    // Vai trò / tên có thể vừa được quản trị đổi trong lúc hết phiên → nhận bản mới
+    if (res.ok) saveSession({ ...user, ...res.user }, current);
+    return res;
+  };
+
+  // Tab khác vừa đăng nhập lại bằng mật khẩu (token mới) → tab này dùng luôn token đó
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => { if (e.key === TOKEN_KEY && e.newValue) setToken(e.newValue); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const logout = () => {
     // Huy token phia server (best-effort) truoc khi xoa local.
     if (token) supabase.rpc('logout_session', { p_token: token }).then(() => {}, () => {});
@@ -124,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{
-      user, token, login, loginWithGoogle, googleError, logout,
+      user, token, login, loginWithGoogle, googleError, logout, renewSession,
       loading: loading || googlePending, rolePermissions, refreshRolePermissions,
     }}>
       {children}

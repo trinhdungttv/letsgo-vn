@@ -16,6 +16,14 @@ import type { ReleaseNote } from './releaseUpdate';
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-23-session-pin-renew',
+    date: '2026-12-23',
+    title: 'Đăng nhập',
+    features: [
+      'Hết phiên đăng nhập: nhập mã 4 số để dùng tiếp ngay, không phải đăng xuất rồi vào lại',
+    ],
+  },
+  {
     id: '2026-11-28-quick-customer-note-everywhere',
     date: '2026-11-28',
     title: 'CSKH',

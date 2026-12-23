@@ -9,6 +9,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X, Plus, Copy, Trash2, Share2, ChevronLeft, Link2, Search, Loader2, AlertTriangle, MoreHorizontal, MapPin, Store, Library } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
+import { retryWithSession } from '../../lib/session/relogin';
+import { useSessionRenewed } from '../../hooks/useSessionRenewed';
 import { useBeforeUnloadWarning } from '../../hooks/useBeforeUnloadWarning';
 import { fetchIndustries } from '../../pages/market/industries';
 import { fetchMinWageBatches, fetchRegionWageRows, fetchRegionWages, type RegionZone } from '../../pages/market/regionWage';
@@ -106,7 +108,7 @@ function draftOfRow(p: CostPlanRow): Draft {
 }
 
 export function CostPlanModal({ clients, pipeline, branches, toast, onClose, focus, onPlansChanged }: Props) {
-  const { token, logout, user } = useAuth();
+  const { token, user } = useAuth();
 
   // ── Dữ liệu tham chiếu ─────────────────────────────────────────────────────────────────
   const [plans, setPlans] = useState<CostPlanRow[]>([]);
@@ -136,6 +138,9 @@ export function CostPlanModal({ clients, pipeline, branches, toast, onClose, foc
       .catch(() => setWageBatches([]));
     supabase.from('market_zones').select('id, name, region_zone, location').order('name').then(({ data }) => { if (data) setZones(data as Zone[]); });
   }, [reload]);
+
+  // Đang báo lỗi hết phiên, vừa nhập mã 4 số xong → tải lại danh sách
+  useSessionRenewed(() => { if (loadErr) void reload(); });
 
   // ── Màn hình ───────────────────────────────────────────────────────────────────────────
   const [draft, setDraft] = useState<Draft | null>(null);   // null = đang ở danh sách
@@ -698,8 +703,8 @@ export function CostPlanModal({ clients, pipeline, branches, toast, onClose, foc
                     <div>{loadErr}</div>
                     {/phiên đăng nhập|đăng nhập lại/i.test(loadErr) && (
                       <>
-                        <div className="text-[12px] text-[#b3140a]/80 mt-0.5">Phiên đăng nhập chỉ có hiệu lực 7 ngày (hoặc máy này đăng nhập từ bản cũ). Đăng nhập lại là dùng tiếp được, không mất dữ liệu.</div>
-                        <button onClick={() => { logout(); onClose(); }} className="mt-2 h-8 px-3 rounded-full bg-[#d70015] text-white text-[12.5px] font-semibold hover:bg-[#c20013]">Đăng xuất & đăng nhập lại</button>
+                        <div className="text-[12px] text-[#b3140a]/80 mt-0.5">Phiên đăng nhập chỉ có hiệu lực 7 ngày. Nhập lại mã 4 số (hoặc mật khẩu) là dùng tiếp được, không mất dữ liệu.</div>
+                        <button onClick={() => void retryWithSession(loadErr, reload)} className="mt-2 h-8 px-3 rounded-full bg-[#d70015] text-white text-[12.5px] font-semibold hover:bg-[#c20013]">Nhập mã 4 số</button>
                       </>
                     )}
                   </div>

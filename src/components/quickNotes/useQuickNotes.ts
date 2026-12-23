@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteNote, errText, listNotes, LockError, QuickNotesError, saveNote } from '../../lib/quickNotes/api';
 import { nextColor, titleOf } from '../../lib/quickNotes/noteText';
+import { SESSION_RENEWED_EVENT } from '../../lib/session/relogin';
 import type { QuickNote, SaveState } from '../../lib/quickNotes/types';
 
 const SAVE_DELAY_MS = 700;
@@ -205,11 +206,14 @@ export function useQuickNotes(userId: string): QuickNotesStore {
     };
     document.addEventListener('visibilitychange', onWake);
     window.addEventListener('focus', onWake);
+    const onRenewed = () => void reload(); // vừa nhập mã 4 số xong → bỏ báo lỗi hết phiên
+    window.addEventListener(SESSION_RENEWED_EVENT, onRenewed);
     const pending = timers.current;
     return () => {
       alive.current = false;
       document.removeEventListener('visibilitychange', onWake);
       window.removeEventListener('focus', onWake);
+      window.removeEventListener(SESSION_RENEWED_EVENT, onRenewed);
       pending.forEach(t => clearTimeout(t));
       pending.clear();
     };
