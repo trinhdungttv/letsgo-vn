@@ -51,6 +51,7 @@ import { VoiceRecorderProvider } from './components/voice/VoiceRecorderProvider'
 import { OFFICE_PAGES, isOfficePage } from './modules/office-rental/pages';
 import DailyAttentionAlert from './components/DailyAttentionAlert';
 import { pageTitle } from './lib/pageTitle';
+import { CSKH_OPEN_KEY } from './lib/laborSources/api';
 import { CARD, BTN_PRIMARY, BTN_SECONDARY } from './components/workspace/wsTheme';
 
 // Văn phòng Orient: tải bundle riêng khi mở (nhân viên không phải admin không bao giờ tải)
@@ -119,6 +120,13 @@ function AppInner() {
     // Mạng lưới Sale đã gộp vào CSKH thành tệp Sale (31/10/2026): link cũ #/crm-sales/<tab> → #/crm-leads/sale/<tab>
     if (parts[0] === LEGACY_SALE_PAGE) {
       window.history.replaceState(null, '', `#/crm-leads/sale${parts[1] ? `/${parts[1]}` : ''}`);
+      return 'crm-leads';
+    }
+    // Link từ app Tony (tonydung.vn): #/crm-leads/nguoi/<id> → mở CSKH rồi bật hồ sơ người đó.
+    // Nhớ qua sessionStorage nên chưa đăng nhập thì đăng nhập xong vẫn mở đúng người.
+    if (parts[0] === 'crm-leads' && parts[1] === 'nguoi') {
+      if (parts[2]) try { sessionStorage.setItem(CSKH_OPEN_KEY, JSON.stringify({ space: 'client', contactId: parts[2] })); } catch { /* bỏ qua */ }
+      window.history.replaceState(null, '', '#/crm-leads/matrix');
       return 'crm-leads';
     }
     if (!RECRUIT_ENABLED && (parts[0] === 'recruit' || parts[0] === 'apply')) {

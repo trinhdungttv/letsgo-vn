@@ -16,6 +16,14 @@ import type { ReleaseNote } from './releaseUpdate';
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-26-contact-direct-link',
+    date: '2026-12-26',
+    title: 'CSKH',
+    features: [
+      'Mở thẳng hồ sơ một người liên hệ bằng đường dẫn',
+    ],
+  },
+  {
     id: '2026-12-23-session-pin-renew',
     date: '2026-12-23',
     title: 'Đăng nhập',
