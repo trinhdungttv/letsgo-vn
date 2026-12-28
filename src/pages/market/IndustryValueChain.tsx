@@ -65,7 +65,7 @@ export default function IndustryValueChain({ industryId, toast }: Props) {
     const name = cleanName(raw);
     // Xoá sạch tên thì giữ nguyên tên cũ — muốn bỏ mắt xích thì dùng nút xoá (có hỏi lại).
     if (!plainName(name).trim()) {
-      if (nameRefs.current[it.id]) nameRefs.current[it.id]!.innerHTML = it.name;
+      if (nameRefs.current[it.id]) nameRefs.current[it.id]!.innerHTML = cleanName(it.name);
       return;
     }
     if (it.name === name) return;
@@ -124,7 +124,7 @@ export default function IndustryValueChain({ industryId, toast }: Props) {
                   contentEditable
                   suppressContentEditableWarning
                   onBlur={e => saveSummary(c.summaryField, e.currentTarget.innerHTML)}
-                  dangerouslySetInnerHTML={{ __html: summaries[c.summaryField] ?? '' }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(summaries[c.summaryField] ?? '') }}
                   data-placeholder="Tổng quan tình hình… (Ctrl+B để in đậm)"
                   className="w-full min-h-[9.5em] max-h-[220px] overflow-y-auto text-[10.5px] text-[#555] leading-snug outline-none bg-white border border-dashed border-[#D8D6D0] rounded px-1.5 py-1 mb-1.5 focus:border-blue-500 empty:before:content-[attr(data-placeholder)] empty:before:text-[#999]"
                 />
@@ -151,7 +151,7 @@ export default function IndustryValueChain({ industryId, toast }: Props) {
                         onFocus={() => setEditingId(it.id)}
                         onBlur={e => { setEditingId(null); saveName(it, e.currentTarget.innerHTML); }}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
-                        dangerouslySetInnerHTML={{ __html: it.name }}
+                        dangerouslySetInnerHTML={{ __html: cleanName(it.name) }}
                         title="Click để sửa · bôi đen từ khoá rồi bấm B hoặc chọn màu"
                         className="text-[11.5px] font-medium text-[#111] flex-1 break-words outline-none rounded px-0.5 -mx-0.5 focus:bg-blue-50/60"
                       />
