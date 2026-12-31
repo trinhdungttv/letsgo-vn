@@ -16,7 +16,6 @@ import type { ReleaseNote } from './releaseUpdate';
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-<<<<<<< HEAD
     id: '2026-12-31-cai-dat-he-thong',
     date: '2026-12-31',
     title: 'Cài đặt',
@@ -66,13 +65,14 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     features: [
       'Trang Khách hàng gọn hơn: bỏ điểm sức khỏe (Health) và cảnh báo Churn Risk',
       'Menu trên máy tính gọn hơn: các trang ít dùng nằm trong mục "Khác"',
-=======
+    ],
+  },
+  {
     id: '2026-12-26-contact-direct-link',
     date: '2026-12-26',
     title: 'CSKH',
     features: [
       'Mở thẳng hồ sơ một người liên hệ bằng đường dẫn',
->>>>>>> dc756d53be0186b2ae1feab220a162e724525805
     ],
   },
   {

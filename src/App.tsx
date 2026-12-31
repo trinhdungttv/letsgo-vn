@@ -124,19 +124,17 @@ function AppInner() {
       window.history.replaceState(null, '', `#/crm-leads/sale${parts[1] ? `/${parts[1]}` : ''}`);
       return 'crm-leads';
     }
-<<<<<<< HEAD
     // Lịch sử / Phân quyền / Users nay là các mục trong Cài đặt
     if (LEGACY_SETTINGS_PAGES[parts[0]]) {
       window.history.replaceState(null, '', `#/settings/${LEGACY_SETTINGS_PAGES[parts[0]]}`);
       return 'settings';
-=======
+    }
     // Link từ app Tony (tonydung.vn): #/crm-leads/nguoi/<id> → mở CSKH rồi bật hồ sơ người đó.
     // Nhớ qua sessionStorage nên chưa đăng nhập thì đăng nhập xong vẫn mở đúng người.
     if (parts[0] === 'crm-leads' && parts[1] === 'nguoi') {
       if (parts[2]) try { sessionStorage.setItem(CSKH_OPEN_KEY, JSON.stringify({ space: 'client', contactId: parts[2] })); } catch { /* bỏ qua */ }
       window.history.replaceState(null, '', '#/crm-leads/matrix');
       return 'crm-leads';
->>>>>>> dc756d53be0186b2ae1feab220a162e724525805
     }
     if (!RECRUIT_ENABLED && (parts[0] === 'recruit' || parts[0] === 'apply')) {
       window.history.replaceState(null, '', '#/dashboard');
