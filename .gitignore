@@ -26,3 +26,7 @@ pnpm-debug.log*
 .eslintcache
 .vite/
 coverage/
+
+# Bản sao lưu dữ liệu (npm run backup) — không bao giờ đưa lên Git
+backups/
+*.xlsx
