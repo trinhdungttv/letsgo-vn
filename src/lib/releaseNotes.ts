@@ -16,6 +16,58 @@ import type { ReleaseNote } from './releaseUpdate';
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-31-cai-dat-he-thong',
+    date: '2026-12-31',
+    title: 'Cài đặt',
+    features: [
+      'Trang Cài đặt mới (bánh răng ở cuối menu): giao diện, menu, tài khoản, phân quyền, lịch sử dữ liệu',
+    ],
+  },
+  {
+    id: '2026-12-31-phim-tat',
+    date: '2026-12-31',
+    title: 'Phím tắt trên máy tính',
+    features: [
+      'Giữ ⌘ + ⌥ (Windows: Ctrl + Alt) rồi bấm số để chuyển mục',
+      'Khóa màn hình bằng ⌘ + ⌥ + L, mở lại bằng mã 4 số',
+      '⌘ + \\ (Ctrl + \\) để ẩn / hiện menu bên trái',
+    ],
+  },
+  {
+    id: '2026-12-31-tai-anh-doi-thu',
+    date: '2026-12-31',
+    title: 'Thị trường',
+    features: [
+      'Ảnh cover: tải từ máy hoặc copy ảnh trên web rồi dán, tự lưu lên Cloudflare',
+      'Ảnh hỏng hiện khung báo lỗi',
+    ],
+  },
+  {
+    id: '2026-12-31-tuy-chinh-an-menu',
+    date: '2026-12-31',
+    title: 'Giao diện',
+    features: [
+      'Tuỳ chỉnh menu bên trái trên máy tính: tự ẩn / hiện các mục ít dùng',
+    ],
+  },
+  {
+    id: '2026-12-31-giao-dien-sang-toi',
+    date: '2026-12-31',
+    title: 'Giao diện',
+    features: [
+      'Giao diện sáng / tối tự đổi theo giờ (6h sáng, 6h tối), có nút Mặt trời / Mặt trăng và 5 chủ đề để chọn',
+    ],
+  },
+  {
+    id: '2026-12-31-bo-diem-suc-khoe-khach-hang',
+    date: '2026-12-31',
+    title: 'Khách hàng',
+    features: [
+      'Trang Khách hàng gọn hơn: bỏ điểm sức khỏe (Health) và cảnh báo Churn Risk',
+      'Menu trên máy tính gọn hơn: các trang ít dùng nằm trong mục "Khác"',
+    ],
+  },
+  {
     id: '2026-12-23-session-pin-renew',
     date: '2026-12-23',
     title: 'Đăng nhập',

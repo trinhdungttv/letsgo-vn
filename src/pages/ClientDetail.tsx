@@ -7,7 +7,7 @@ import type { Client, LaborHistoryEntry, ClientManagerHistory, ClientBranchHisto
 import { CompanyProfileModal } from '../components/crm/CompanyProfileModal';
 import { WF_ACTIVE_KEY } from '../lib/clientWorkflow/zoneLinks';
 import { getOrCreatePipelineEntryForClient } from '../lib/pipelineHelpers';
-import { formatDate, getMonthLast, recentMonths, getCurrentWeekLabel, recentWeekLabels, weekLabelsForMonth, weekLabelFull, sortLaborHistory, latestLaborEntry, recentLaborCounts, statusPill, monthLabel } from '../lib/format';
+import { formatDate, getMonthLast, recentMonths, getCurrentWeekLabel, recentWeekLabels, weekLabelsForMonth, weekLabelFull, sortLaborHistory, latestLaborEntry, statusPill, monthLabel } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { logActivity } from '../lib/audit';
@@ -18,10 +18,8 @@ import { LinkedWorkTasks } from '../components/workspace/LinkedWorkTasks';
 import { useManagers } from '../hooks/useManagers';
 import { useBranchData } from '../hooks/useBranchData';
 import { askGeminiAboutDocument, geminiConfigured } from '../lib/gemini';
-import { HealthScoreRing } from '../components/clients/HealthScoreRing';
 import ClientBranchCosts from '../components/clients/ClientBranchCosts';
 import PaymentTermsSection from '../components/clients/PaymentTermsSection';
-import { calcHealthScore, hsColor, hsLabel } from '../utils/healthScore';
 import PaymentHistory from '../components/clients/PaymentHistory';
 import ServiceChangeModal from '../components/clients/ServiceChangeModal';
 import { SERVICE_LABEL, type ClientServiceHistory } from '../lib/serviceChange';
@@ -86,14 +84,13 @@ const DOC_TYPE_LABELS: Record<ClientDocumentType, string> = {
 };
 
 /** Các khối gập/mở của tab "Tổng quan" — dùng chung cho thanh điều hướng nhanh. */
-type SectionKey = 'info' | 'labor' | 'pay' | 'docs' | 'health' | 'hist' | 'costs';
+type SectionKey = 'info' | 'labor' | 'pay' | 'docs' | 'hist' | 'costs';
 
 const OVERVIEW_NAV: { key: SectionKey; label: string; icon: string }[] = [
   { key: 'info',   label: 'Thông tin & Hợp đồng', icon: '📋' },
   { key: 'labor',  label: 'Lao động',             icon: '👥' },
   { key: 'pay',    label: 'Thanh toán',           icon: '💰' },
   { key: 'docs',   label: 'Tài liệu',             icon: '📄' },
-  { key: 'health', label: 'Sức khoẻ',             icon: '❤️' },
   { key: 'hist',   label: 'Lịch sử',              icon: '🕘' },
 ];
 
@@ -175,7 +172,7 @@ export default function ClientDetail({ client, laborHistory, managerHistory, pro
   };
   // Trạng thái gập/mở của từng khối trong tab Tổng quan (nhớ theo trình duyệt).
   const { sections, setSections, toggle: toggleSection, goto: gotoSection } = useSectionState<SectionKey>(
-    { info: true, labor: true, pay: true, docs: false, health: true, hist: false, costs: false },
+    { info: true, labor: true, pay: true, docs: false, hist: false, costs: false },
     'client-detail-sections-v1',
     'cd',
   );
@@ -354,15 +351,6 @@ export default function ClientDetail({ client, laborHistory, managerHistory, pro
   }, [hist]);
 
   /* ── Số liệu cho dải chỉ số nhanh đầu tab Tổng quan ── */
-  const healthScore = useMemo(() => calcHealthScore({
-    currentWorkers: client.current_workers || 0,
-    minWorkers: client.min_workers || 0,
-    paidThisMonth: client.paid_this_month || false,
-    progCutoff: client.prog_cutoff || false,
-    contractEnd: client.contract_end || '',
-    lastContactDate: '',
-    workerHistory: recentLaborCounts(laborHistory),
-  }), [client, laborHistory]);
 
   /** Chênh lệch LĐ của tháng gần nhất so với tháng trước (null nếu thiếu số liệu). */
   const laborDelta = useMemo(() => {
@@ -753,7 +741,7 @@ export default function ClientDetail({ client, laborHistory, managerHistory, pro
           <div className="max-w-[1500px] mx-auto">
 
             {/* ══ Dải chỉ số nhanh — bấm vào ô là nhảy thẳng tới khối liên quan ══ */}
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
               <KpiTile
                 label="Lao động hiện tại"
                 value={currentWorkers.toLocaleString()}
@@ -762,14 +750,6 @@ export default function ClientDetail({ client, laborHistory, managerHistory, pro
                   : `${laborDelta > 0 ? '+' : ''}${laborDelta.toLocaleString()} so tháng trước`}
                 tone={laborDelta === null ? 'muted' : laborDelta > 0 ? 'good' : laborDelta < 0 ? 'bad' : 'muted'}
                 onClick={() => gotoSection('labor')}
-              />
-              <KpiTile
-                label="Sức khoẻ khách hàng"
-                value={`${healthScore.total}/100`}
-                sub={hsLabel(healthScore.total)}
-                valueColor={hsColor(healthScore.total)}
-                right={<HealthScoreRing score={healthScore.total} size="sm" />}
-                onClick={() => gotoSection('health')}
               />
               <KpiTile
                 label="Hợp đồng hết hạn"
@@ -1362,42 +1342,6 @@ export default function ClientDetail({ client, laborHistory, managerHistory, pro
 
               {/* ══ Cột phải — thông tin tham chiếu ══ */}
               <div className="xl:col-span-4 space-y-4">
-
-                {/* ── Sức khoẻ khách hàng ── */}
-                <SectionCard
-                  id="cd-health"
-                  icon="❤️"
-                  title="Sức khoẻ khách hàng"
-                  open={sections.health}
-                  onToggle={() => toggleSection('health')}
-                  actions={<HealthScoreRing score={healthScore.total} size="sm" />}
-                >
-                  <div className="text-[11.5px] mb-3 font-medium" style={{ color: hsColor(healthScore.total) }}>
-                    {hsLabel(healthScore.total)} — {healthScore.total}/100 điểm
-                  </div>
-                  <div className="space-y-2">
-                    {[
-                      { label: 'Ổn định lao động',    score: healthScore.stability, max: 30, weight: '30%' },
-                      { label: 'Thanh toán đúng hạn', score: healthScore.payment,   max: 25, weight: '25%' },
-                      { label: 'Tần suất liên hệ',    score: healthScore.contact,   max: 20, weight: '20%' },
-                      { label: 'HĐ còn lại',          score: healthScore.contract,  max: 15, weight: '15%' },
-                      { label: 'Tăng trưởng LĐ',      score: healthScore.growth,    max: 10, weight: '10%' },
-                    ].map(r => {
-                      const pct = Math.round(r.score / r.max * 100);
-                      const color = pct >= 70 ? '#059669' : pct >= 40 ? '#D97706' : '#DC2626';
-                      return (
-                        <div key={r.label} className="flex items-center gap-2">
-                          <div className="text-[11px] text-[#374151] shrink-0" style={{ width: 118 }}>{r.label}</div>
-                          <div className="flex-1 h-[5px] bg-[#E5E7EB] rounded-full overflow-hidden">
-                            <div style={{ width: `${pct}%`, background: color, height: '100%', borderRadius: 9999, transition: 'width .4s' }} />
-                          </div>
-                          <div className="text-[10.5px] font-bold shrink-0" style={{ color, width: 18, textAlign: 'right' }}>{r.score}</div>
-                          <div className="text-[9.5px] text-[#9CA3AF] shrink-0" style={{ width: 26, textAlign: 'right' }}>{r.weight}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </SectionCard>
 
                 {/* ── Kênh online ── */}
                 <div className="bg-white border border-[#E8E7E2] rounded-[10px] p-4">

@@ -71,7 +71,7 @@ export default function ReloginDialog({ canPin, onDone }: { canPin: boolean; onD
 
   return createPortal(
     // Chặn sự kiện lan ra ngoài: menu / cửa sổ đang mở phía dưới không tự đóng, phím số không lọt sang bàn phím mã khác
-    <div className="fixed inset-0 z-[10000] bg-black/40 flex items-center justify-center p-4" data-qn-keep data-qn-confirm
+    <div className="fixed inset-0 z-[10000] bg-black/40 flex items-center justify-center p-4" data-app-blocker data-qn-keep data-qn-confirm
       onMouseDown={stop} onPointerDown={stop} onTouchStart={stop} onClick={stop} onKeyDown={stop}>
       <div role="alertdialog" aria-modal="true" aria-label="Hết phiên đăng nhập"
         className="qn-pop w-full max-w-[340px] bg-white rounded-[16px] p-5 text-center shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_24px_60px_-12px_rgba(0,0,0,0.4)]">

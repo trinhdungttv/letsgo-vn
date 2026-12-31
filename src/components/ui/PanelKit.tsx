@@ -27,7 +27,7 @@ export function KpiTile({ label, value, sub, valueColor, tone = 'muted', right, 
     >
       <div className="min-w-0">
         <div className="text-[10px] uppercase tracking-wide text-[#9CA3AF] font-semibold truncate">{label}</div>
-        <div className="text-[18px] font-bold leading-tight mt-0.5 truncate" style={{ color: valueColor || '#111' }}>{value}</div>
+        <div className="text-[18px] font-bold leading-tight mt-0.5 truncate" style={{ color: valueColor || 'var(--app-text)' }}>{value}</div>
         {sub && <div className="text-[11px] mt-0.5 truncate" style={{ color: subColor }}>{sub}</div>}
       </div>
       {right && <div className="shrink-0">{right}</div>}

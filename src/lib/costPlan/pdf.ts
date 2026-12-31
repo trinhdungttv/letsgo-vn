@@ -1,3 +1,4 @@
+import { forceLightClone } from '../theme';
 // Xuất PDF báo giá từ phần tử HTML (khổ A4). Chụp đúng cái đang xem trước → PDF giống hệt (kể cả chữ Hán, chữ ký, con dấu),
 // chạy hoàn toàn trên trình duyệt, không gửi dữ liệu đi đâu. Thư viện nạp khi bấm xuất (không làm nặng lúc mở app).
 // Lưu ý: PDF dạng ảnh chất lượng cao (chữ không bôi đen/sao chép được). Cần chữ vector thì dùng nút "In" rồi chọn "Lưu dạng PDF".
@@ -40,7 +41,7 @@ export async function renderElementToPdf(el: HTMLElement, opts: { scale?: number
   let canvas: HTMLCanvasElement;
   try {
     canvas = await html2canvas(el, {
-      scale: opts.scale ?? 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
+      scale: opts.scale ?? 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: forceLightClone,
       windowWidth: el.scrollWidth, windowHeight: el.scrollHeight,
     });
   } finally { fix.remove(); }

@@ -48,7 +48,7 @@ export function MeasureLayer({ blocks, onLayout }: { blocks: ReportBlock[]; onLa
 
 export function ReportPage({ report, index, total, children }: { report: LaborReport; index: number; total: number; children: React.ReactNode }) {
   return (
-    <div className="lr-page bg-white text-[#0b0b0b] overflow-hidden"
+    <div className="lr-page theme-light bg-white text-[#0b0b0b] overflow-hidden"
       style={{ width: PAGE.W, height: PAGE.H, padding: `${PAGE.PT}px ${PAGE.PX}px ${PAGE.PB}px`, display: 'flex', flexDirection: 'column', fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}>
       <div className="flex items-center justify-between text-[9.5px] text-[#898781] border-b border-[#e8e7e2]" style={{ height: PAGE.HEAD - 10, marginBottom: 10 }}>
         <span><b className="font-semibold tracking-[0.08em]" style={{ color: C.navy }}>LET'S GO VN</b> · Báo cáo tổng quan lao động</span>

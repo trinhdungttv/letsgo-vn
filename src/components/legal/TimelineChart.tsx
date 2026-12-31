@@ -1,5 +1,6 @@
 // Pháp lý — SƠ ĐỒ DÒNG THỜI GIAN: vẽ 3 kiểu (trục & chấm tròn · dải mũi tên · uốn lượn) + trình soạn mốc + xuất ảnh PNG.
 // Dùng cho tài liệu loại 'timeline' trong Topic, và cho nút "Dòng thời gian" của Sơ đồ tư duy (TimelineOverlay).
+import { forceLightClone } from '../../lib/theme';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Download, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { chunkRows, moveItem, newItem, TIMELINE_STYLES, type TimelineDoc, type TimelineItem, type TimelineStyle } from '../../lib/legal/timelineChart';
@@ -159,7 +160,7 @@ export function TimelineChart({ doc, innerRef }: { doc: TimelineDoc; innerRef?: 
   if (!doc.items.length) return <div className="py-10 text-center text-[13px] text-[#86868B]">Chưa có mốc nào — bấm "+ Thêm mốc"</div>;
   return (
     <div ref={wrapRef} className="overflow-x-auto no-scrollbar">
-      <div ref={innerRef} className="bg-white py-5 px-3 inline-block min-w-full align-top" style={{ minWidth: doc.style === 'snake' ? undefined : doc.items.length * COL + 24 }}>
+      <div ref={innerRef} className="theme-light bg-white py-5 px-3 inline-block min-w-full align-top" style={{ minWidth: doc.style === 'snake' ? undefined : doc.items.length * COL + 24 }}>
         {doc.style === 'dots' && <DotsChart items={doc.items} />}
         {doc.style === 'arrows' && <ArrowsChart items={doc.items} />}
         {doc.style === 'snake' && <SnakeChart items={doc.items} width={width} />}
@@ -170,7 +171,7 @@ export function TimelineChart({ doc, innerRef }: { doc: TimelineDoc; innerRef?: 
 
 export async function exportTimelinePng(el: HTMLElement, name: string): Promise<void> {
   const { default: html2canvas } = await import('html2canvas');
-  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF', width: el.scrollWidth, height: el.scrollHeight, windowWidth: el.scrollWidth + 80 });
+  const canvas = await html2canvas(el, { onclone: forceLightClone, scale: 2, backgroundColor: '#FFFFFF', width: el.scrollWidth, height: el.scrollHeight, windowWidth: el.scrollWidth + 80 });
   const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, 'image/png'));
   if (!blob) throw new Error('Không tạo được ảnh');
   downloadBlob(blob, `${name.replace(/[\\/:*?"<>|\n]+/g, '-').trim().slice(0, 80) || 'Dong thoi gian'}.png`);

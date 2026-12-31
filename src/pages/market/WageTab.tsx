@@ -590,7 +590,7 @@ export default function WageTab({ marketZones, marketSurveys, marketLeads, clien
                     } } },
                   },
                   scales: {
-                    x: { ticks: { font: { size: 10 }, callback: (v) => v + 'tr' }, grid: { color: '#F0EEE9' } },
+                    x: { ticks: { font: { size: 10 }, callback: (v) => v + 'tr' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}
@@ -622,7 +622,7 @@ export default function WageTab({ marketZones, marketSurveys, marketLeads, clien
                   },
                   scales: {
                     x: { ticks: { font: { size: 10 } }, grid: { display: false } },
-                    y: { ticks: { font: { size: 10 }, callback: (v) => v + 'tr' }, grid: { color: '#F0EEE9' } },
+                    y: { ticks: { font: { size: 10 }, callback: (v) => v + 'tr' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   },
                 }}
               />
@@ -650,7 +650,7 @@ export default function WageTab({ marketZones, marketSurveys, marketLeads, clien
                   plugins: { legend: { position: 'top', labels: { font: { size: 10.5 }, boxWidth: 10, boxHeight: 10 } } },
                   scales: {
                     x: { ticks: { font: { size: 10 }, maxRotation: 30 }, grid: { display: false } },
-                    y: { ticks: { font: { size: 10 }, callback: (v) => v + 'tr' }, grid: { color: '#F0EEE9' } },
+                    y: { ticks: { font: { size: 10 }, callback: (v) => v + 'tr' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   },
                 }}
               />
@@ -712,7 +712,7 @@ export default function WageTab({ marketZones, marketSurveys, marketLeads, clien
                   indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                   plugins: { legend: { position: 'top', labels: { font: { size: 10.5 }, boxWidth: 10, boxHeight: 10 } } },
                   scales: {
-                    x: { stacked: true, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: '#F0EEE9' } },
+                    x: { stacked: true, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { stacked: true, ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}

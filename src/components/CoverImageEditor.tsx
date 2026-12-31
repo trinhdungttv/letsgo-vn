@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import CoverImage from './CoverImage';
+import ImageUploadButton from './ImageUploadButton';
 
 export interface CoverImageValue {
   url: string | null;
@@ -76,9 +78,10 @@ export default function CoverImageEditor({ value, onChange, urlPlaceholder = 'DÃ
         />
         {value.url && (
           <div className="w-8 h-8 rounded overflow-hidden border border-gray-200 shrink-0">
-            <img src={value.url} alt="" className="w-full h-full object-cover" />
+            <CoverImage compact src={value.url} className="w-full h-full object-cover" />
           </div>
         )}
+        <ImageUploadButton onUploaded={url => onChange({ ...valueRef.current, url, posX: 50, posY: 50 })} />
       </div>
       {value.url && (
         <div>
@@ -96,7 +99,7 @@ export default function CoverImageEditor({ value, onChange, urlPlaceholder = 'DÃ
             style={fit === 'contain' ? undefined : { touchAction: 'none' }}
             className={`aspect-video w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100 ${fit === 'contain' ? '' : dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           >
-            <img
+            <CoverImage
               src={value.url}
               alt=""
               draggable={false}

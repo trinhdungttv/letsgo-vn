@@ -163,7 +163,7 @@ export function ProfitCard({ data, result, readOnly, onChange, standard, onSetSt
         {rows.map(r => (
           <div key={r.label} className="flex items-center justify-between gap-3">
             <dt className="text-[#6e6e73]">{r.label}</dt>
-            <dd className={`tabular-nums ${r.bold ? 'font-semibold' : 'font-medium'}`} style={{ color: r.c ?? '#1d1d1f' }}>{r.v}</dd>
+            <dd className={`tabular-nums ${r.bold ? 'font-semibold' : 'font-medium'}`} style={{ color: r.c ?? 'var(--app-text)' }}>{r.v}</dd>
           </div>
         ))}
       </dl>

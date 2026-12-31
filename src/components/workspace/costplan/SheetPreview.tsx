@@ -35,7 +35,7 @@ export default function SheetPreview({ model, k: kOverride, onEdit, edited }: {
   const k = kOverride ?? sheetScale(model);
   const W = model.width * k, H = model.height * k;
   return (
-    <div style={{ width: page.w, minHeight: page.h, background: '#fff', padding: SHEET_MARGIN, boxSizing: 'border-box' }}>
+    <div className="theme-light" style={{ width: page.w, minHeight: page.h, background: '#fff', padding: SHEET_MARGIN, boxSizing: 'border-box' }}>
       <div style={{ position: 'relative', width: W, height: H, margin: '0 auto' }}>
         {/* nền ô */}
         {model.cells.filter(c => c.bg).map((c, i) => <div key={`bg${i}`} style={{ position: 'absolute', left: c.x * k, top: c.y * k, width: c.w * k, height: c.h * k, background: c.bg! }} />)}

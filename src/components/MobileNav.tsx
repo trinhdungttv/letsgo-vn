@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  BarChart3, Home, Building2, Building, Briefcase, DollarSign, MapPin, Landmark, History,
-  LayoutDashboard, Network, UserCircle2, Gauge, UserPlus, Package, Settings, Users,
+  BarChart3, Home, Building2, Building, Briefcase, DollarSign, MapPin, Landmark,
+  LayoutDashboard, Network, UserCircle2, Gauge, UserPlus, Package, Settings,
   LogOut, MoreHorizontal, X, SlidersHorizontal, ChevronRight, ChevronLeft, GripVertical, Minus, Pin, Check, Scale,
 } from 'lucide-react';
 import type { Page } from '../lib/types';
 import { useAuth, canAccess, isReadOnlyRole } from '../lib/auth';
 import { OFFICE_ICON, OFFICE_NAV, OFFICE_MODULE_ENABLED, isOfficePage } from '../modules/office-rental/pages';
+import { LEGACY_SETTINGS_PAGES } from '../lib/settingsSections';
 import { BTN_PRIMARY, BTN_TINTED, ICON_TILE } from './workspace/wsTheme';
+import { ThemeQuickButton } from './ThemeControl';
 
 interface MobileNavProps {
   currentPage: Page;
@@ -28,7 +30,6 @@ const MOBILE_MENU: { page: Page; label: string; icon: React.ReactNode; tile: key
   { page: 'finance',        label: 'Tài chính',  icon: <DollarSign size={21} />,      tile: 'green' },
   { page: 'market',         label: 'Thị trường', icon: <MapPin size={21} />,          tile: 'red' },
   { page: 'loans',          label: 'Khoản vay',  icon: <Landmark size={21} />,        tile: 'green' },
-  { page: 'history',        label: 'Lịch sử',    icon: <History size={21} />,         tile: 'gray' },
   // "CRM" mở thẳng Leads (trang CSKH) — trước đây mở Dashboard CRM rồi phải bấm thêm nút Leads
   { page: 'crm-leads',      label: 'CRM',        icon: <UserCircle2 size={21} />,     tile: 'purple' },
   { page: 'crm-dash',       label: 'Tổng quan CRM', icon: <LayoutDashboard size={21} />, tile: 'purple' },
@@ -36,8 +37,7 @@ const MOBILE_MENU: { page: Page; label: string; icon: React.ReactNode; tile: key
   { page: 'crm-prods',      label: 'Sản phẩm',   icon: <Package size={21} />,         tile: 'purple' },
   // Văn phòng Orient (chỉ admin) — gộp 10 trang thành 1 mục; bấm vào mở danh sách trang (xem OFFICE_NAV)
   { page: 'office',         label: 'VP Orient',  icon: <Building size={21} />,        tile: 'orange' },
-  { page: 'admin-settings', label: 'Phân quyền', icon: <Settings size={21} />,        tile: 'gray' },
-  { page: 'users',          label: 'Users',      icon: <Users size={21} />,           tile: 'gray' },
+  { page: 'settings',       label: 'Cài đặt',    icon: <Settings size={21} />,        tile: 'gray' },
 ];
 
 // Ô icon nhỏ trong danh sách tuỳ chỉnh: thu icon 21px về 18px cho vừa ô 32px
@@ -81,7 +81,7 @@ export default function MobileNav({ currentPage, onNavigate }: MobileNavProps) {
         // Ghim cũ của từng trang Văn phòng Orient → quy về mục gộp 'office' (bỏ trùng);
         // ghim "CRM" cũ (Dashboard CRM) → nay "CRM" là Leads nên chuyển sang 'crm-leads';
         // ghim "Mạng lưới Sale" cũ → nay là tệp Sale trong CSKH ('crm-leads')
-        const saved = (JSON.parse(raw) as string[]).map(p => (isOfficePage(p as Page) ? 'office' : p === 'crm-dash' || p === 'crm-sales' ? 'crm-leads' : p) as Page);
+        const saved = (JSON.parse(raw) as string[]).map(p => (isOfficePage(p as Page) ? 'office' : p === 'crm-dash' || p === 'crm-sales' ? 'crm-leads' : LEGACY_SETTINGS_PAGES[p] ? 'settings' : p) as Page);
         const parsed = saved.filter((p, i) => saved.indexOf(p) === i && MOBILE_MENU.some(m => m.page === p));
         if (parsed.length) setPins(parsed.slice(0, MAX_PINS));
       }
@@ -207,7 +207,8 @@ export default function MobileNav({ currentPage, onNavigate }: MobileNavProps) {
           ) : !customize ? (
             <>
               <div className="flex items-center justify-between px-4 py-2 shrink-0">
-                <span className="text-[17px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Menu khác</span>
+                <span className="flex-1 text-[17px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Menu khác</span>
+                <div className="mr-2"><ThemeQuickButton /></div>
                 <button onClick={() => setDrawer(false)} className="w-[30px] h-[30px] rounded-full bg-black/[0.06] text-[#86868B] flex items-center justify-center active:bg-black/[0.1] transition-colors">
                   <X size={15} strokeWidth={2.5} />
                 </button>

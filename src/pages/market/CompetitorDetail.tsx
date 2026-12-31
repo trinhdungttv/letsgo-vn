@@ -9,6 +9,8 @@ import { useProvinces } from '../../hooks/useProvinces';
 import { useAuth } from '../../lib/auth';
 import { logActivity } from '../../lib/audit';
 import SearchSelect from './SearchSelect';
+import CoverImage from '../../components/CoverImage';
+import ImageUploadButton from '../../components/ImageUploadButton';
 import { type CompetitorLinkType, fetchLinkTypes, getLinkUrl, iconForLinkKey } from './competitorLinks';
 import { FOCUS_PROVINCES } from './populationData';
 import { type RecruitmentSource, fetchRecruitmentSources, addRecruitmentSource, deleteRecruitmentSource } from './recruitmentSources';
@@ -70,6 +72,7 @@ export default function CompetitorDetail({ competitor, allCompetitors, marketZon
 
   const [editing, setEditing] = useState(!!initialEditing);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
     company_name: competitor.company_name,
     zone_name: competitor.zone_name,
@@ -497,7 +500,7 @@ export default function CompetitorDetail({ competitor, allCompetitors, marketZon
         </button>
         {competitor.image_url && (
           <div className="w-9 h-9 rounded-lg overflow-hidden border border-gray-200 shrink-0">
-            <img src={competitor.image_url} alt="" className={`w-full h-full ${competitor.image_fit === 'contain' ? 'object-contain' : 'object-cover'}`} style={{ objectPosition: `${competitor.image_pos_x ?? 50}% ${competitor.image_pos_y ?? 50}%` }} />
+            <CoverImage compact src={competitor.image_url} className={`w-full h-full ${competitor.image_fit === 'contain' ? 'object-contain' : 'object-cover'}`} style={{ objectPosition: `${competitor.image_pos_x ?? 50}% ${competitor.image_pos_y ?? 50}%` }} />
           </div>
         )}
         <div className="text-[15px] font-semibold text-[#111]">{competitor.company_name}</div>
@@ -558,7 +561,7 @@ export default function CompetitorDetail({ competitor, allCompetitors, marketZon
                   <Pencil size={11} /> Chỉnh sửa
                 </button>
               ) : (
-                <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-50 transition">
+                <button onClick={handleSave} disabled={saving || uploading} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-50 transition">
                   <Save size={11} />{saving ? 'Đang lưu...' : 'Lưu'}
                 </button>
               )}
@@ -646,8 +649,11 @@ export default function CompetitorDetail({ competitor, allCompetitors, marketZon
                     ))}
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] text-[#888]">Ảnh cover (link)</label>
-                    <input value={form.image_url} onChange={e => setForm(f => ({ ...f, image_url: e.target.value }))} placeholder="Dán link ảnh…" className="text-[13px] px-2.5 py-1.5 border border-[#E8E7E2] rounded-lg outline-none focus:border-[#1D4ED8]" />
+                    <label className="text-[11px] text-[#888]">Ảnh cover (dán link, dán ảnh đã copy, hoặc tải từ máy)</label>
+                    <div className="flex items-center gap-1.5">
+                      <input value={form.image_url} onChange={e => setForm(f => ({ ...f, image_url: e.target.value }))} placeholder="Dán link ảnh…" className="flex-1 min-w-0 text-[13px] px-2.5 py-1.5 border border-[#E8E7E2] rounded-lg outline-none focus:border-[#1D4ED8]" />
+                      <ImageUploadButton onBusy={setUploading} onUploaded={url => setForm(f => ({ ...f, image_url: url, image_pos_x: 50, image_pos_y: 50 }))} />
+                    </div>
                     {form.image_url && (
                       <div className="mt-1">
                         <div className="flex items-center gap-1 mb-1.5">
@@ -672,9 +678,8 @@ export default function CompetitorDetail({ competitor, allCompetitors, marketZon
                           style={form.image_fit === 'contain' ? undefined : { touchAction: 'none' }}
                           className={`h-32 w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100 ${form.image_fit === 'contain' ? '' : draggingImg ? 'cursor-grabbing' : 'cursor-grab'}`}
                         >
-                          <img
+                          <CoverImage
                             src={form.image_url}
-                            alt=""
                             draggable={false}
                             className={`w-full h-full pointer-events-none select-none ${form.image_fit === 'contain' ? 'object-contain' : 'object-cover'}`}
                             style={{ objectPosition: `${form.image_pos_x}% ${form.image_pos_y}%` }}

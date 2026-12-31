@@ -37,7 +37,7 @@ function Stat({ label, value, sub, color }: { label: string; value: string; sub?
   return (
     <div className="min-w-0">
       <div className="text-[11.5px] font-medium text-[#86868B] truncate">{label}</div>
-      <div className="text-[20px] font-semibold tracking-[-0.02em] leading-tight tabular-nums" style={{ color: color ?? '#1D1D1F' }}>{value}</div>
+      <div className="text-[20px] font-semibold tracking-[-0.02em] leading-tight tabular-nums" style={{ color: color ?? 'var(--app-text)' }}>{value}</div>
       {sub && <div className="text-[11.5px] text-[#86868B] truncate">{sub}</div>}
     </div>
   );

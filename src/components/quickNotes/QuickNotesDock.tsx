@@ -689,7 +689,7 @@ export default function QuickNotesDock({ userId }: { userId: string }) {
             <div key={peekNote.id} className="qn-peek absolute cursor-pointer"
               style={{ top: Math.max(0, Math.min(peekIndex * step - 4, stackH - 120)), right: TAB_W - 8, width: 300, zIndex: 5 }}
               onClick={() => openEditor(peekNote.id, RAIL_TOP + peekIndex * step)}>
-              <div className="flex rounded-[16px] overflow-hidden shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_18px_40px_-14px_rgba(0,0,0,0.4)]"
+              <div className="theme-light flex rounded-[16px] overflow-hidden shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_18px_40px_-14px_rgba(0,0,0,0.4)]"
                 style={{ background: peekPal.paper, color: peekPal.ink, minHeight: Math.min(tabH + 8, 150), maxHeight: 220 }}>
                 <div className="w-8 shrink-0 flex items-center justify-center py-3" style={{ background: peekPal.strip }}>
                   <span className="qn-vertical max-h-full text-[10.5px] font-bold uppercase tracking-[0.06em] opacity-70">{displayTitle(peekNote)}</span>

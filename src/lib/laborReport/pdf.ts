@@ -1,6 +1,7 @@
 // Xuất PDF báo cáo lao động: chụp TỪNG trang A4 đã dàn sẵn (794×1123 px) rồi ghép thành PDF.
 // Trang được dàn trước nên không bao giờ cắt ngang biểu đồ / dòng bảng. Chạy hoàn toàn trên trình duyệt,
 // thư viện chỉ nạp khi bấm xuất. PDF dạng ảnh nét cao (scale 2) — xem/in đẹp, chữ không sao chép được.
+import { forceLightClone } from '../theme';
 import { METRICS_FIX } from '../costPlan/pdf';
 
 export { downloadBlob } from '../costPlan/pdf';
@@ -21,7 +22,7 @@ export async function pagesToPdf(
     for (let i = 0; i < pages.length; i++) {
       const el = pages[i];
       const canvas = await html2canvas(el, {
-        scale: opts.scale ?? 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        scale: opts.scale ?? 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: forceLightClone,
         windowWidth: el.scrollWidth, windowHeight: el.scrollHeight,
       });
       if (i > 0) pdf.addPage();

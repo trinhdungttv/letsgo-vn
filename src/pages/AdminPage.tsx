@@ -12,6 +12,7 @@ import ImageLinksPanel from '../components/admin/ImageLinksPanel';
 
 interface AdminPageProps {
   toast: (msg: string) => void;
+  section: Tab;
 }
 
 function errMsg(e: unknown): string {
@@ -21,6 +22,14 @@ function errMsg(e: unknown): string {
 }
 
 type Tab = 'requests' | 'accounts' | 'matrix' | 'branding' | 'storage';
+
+const HEADERS: Record<Tab, [string, string]> = {
+  accounts: ['Tài khoản', 'Thêm, sửa, khoá tài khoản đăng nhập'],
+  matrix: ['Phân quyền', 'Ma trận quyền theo vai trò'],
+  requests: ['Yêu cầu quyền', 'Duyệt yêu cầu quyền truy cập'],
+  branding: ['Logo App', 'Logo trên menu và trang Đăng nhập'],
+  storage: ['Ảnh & lưu trữ', 'Nơi lưu ảnh của app'],
+};
 
 const ACTION_LABELS: Record<PermissionAction, string> = {
   view: 'Xem', edit: 'Sửa/Nhập', delete: 'Xóa', export: 'Export',
@@ -44,9 +53,8 @@ const LOCKED_FOR_ADMIN = ['Admin', 'Quản lý Users'];
 
 const emptyForm = { username: '', full_name: '', email: '', password: '', role: 'kinhdoanh' as AppUser['role'] };
 
-export default function AdminPage({ toast }: AdminPageProps) {
+export default function AdminPage({ toast, section: tab }: AdminPageProps) {
   const { user, token, rolePermissions, refreshRolePermissions } = useAuth();
-  const [tab, setTab] = useState<Tab>('requests');
   const [savingCell, setSavingCell] = useState<string | null>(null);
 
   const matrixLevel = (role: string, mod: string): RolePermissionLevel =>
@@ -291,23 +299,8 @@ export default function AdminPage({ toast }: AdminPageProps) {
 
   return (
     <>
-      <PageHeader title="Admin" subtitle="Yêu cầu quyền · Quản lý tài khoản · Ma trận phân quyền" />
+      <PageHeader title={HEADERS[tab][0]} subtitle={HEADERS[tab][1]} />
       <div className="flex-1 overflow-y-auto p-3 md:p-5 space-y-4">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 md:mx-0 md:px-0">
-          {([
-            { key: 'requests', label: 'Yêu cầu quyền truy cập' },
-            { key: 'accounts', label: 'Quản lý tài khoản' },
-            { key: 'matrix', label: 'Ma trận phân quyền' },
-            { key: 'branding', label: 'Logo App' },
-            { key: 'storage', label: 'Ảnh & lưu trữ' },
-          ] as { key: Tab; label: string }[]).map(t => (
-            <button key={t.key} onClick={() => setTab(t.key)}
-              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-[12.5px] font-medium transition ${tab === t.key ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-
         {/* TAB 1: Permission requests */}
         {tab === 'requests' && (
           <div className="bg-white border border-[#E8E7E2] rounded-[10px] overflow-hidden">

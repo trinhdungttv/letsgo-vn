@@ -77,7 +77,7 @@ function ViewBlock({ b, accent, onToggleCheck, onZoom }: {
       const tone = CALLOUT_TONES[b.tone];
       const Icon = TONE_ICON[b.tone];
       return (
-        <div className="relative rounded-[16px] pl-4 pr-4 py-3.5 md:pl-5 md:pr-5 md:py-4 overflow-hidden" style={{ background: tone.bg }}>
+        <div className="theme-light relative rounded-[16px] pl-4 pr-4 py-3.5 md:pl-5 md:pr-5 md:py-4 overflow-hidden" style={{ background: tone.bg }}>
           <span className="absolute left-0 top-0 bottom-0 w-[5px]" style={{ background: tone.color }} />
           <div className="flex items-center gap-2 mb-1">
             <span className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center text-white shrink-0" style={{ background: `linear-gradient(180deg, ${shade(tone.color, 0.2)}, ${tone.color})` }}><Icon size={15} /></span>
@@ -206,7 +206,7 @@ function EditBlock({ b, onChange, toast }: { b: LessonBlock; onChange: (b: Lesso
     case 'callout': {
       const tone = CALLOUT_TONES[b.tone];
       return (
-        <div className="rounded-[16px] p-3.5" style={{ background: tone.bg, boxShadow: `inset 4px 0 0 ${tone.color}` }}>
+        <div className="theme-light rounded-[16px] p-3.5" style={{ background: tone.bg, boxShadow: `inset 4px 0 0 ${tone.color}` }}>
           <div className="flex flex-wrap gap-1.5 mb-2">
             {CALLOUT_TONE_IDS.map(id => {
               const t = CALLOUT_TONES[id];

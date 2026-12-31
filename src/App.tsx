@@ -20,8 +20,9 @@ import Branches from './pages/Branches';
 import Finance from './pages/Finance';
 import Market from './pages/Market';
 import Reports from './pages/Reports';
-import UserManagement from './pages/UserManagement';
-import History, { type HistoryTab } from './pages/History';
+import Settings from './pages/Settings';
+import type { HistoryTab } from './pages/History';
+import { LEGACY_SETTINGS_PAGES } from './lib/settingsSections';
 import ExecOverview from './pages/ExecOverview';
 import DataGuardLoginAlert from './components/DataGuardLoginAlert';
 import StampAlertWatcher from './components/StampAlertWatcher';
@@ -31,7 +32,6 @@ import CRMLeads from './pages/CRMLeads';
 import CRMProds from './pages/CRMProds';
 import CRMDeal from './pages/CRMDeal';
 import CRMPipeline from './pages/CRMPipeline';
-import AdminPage from './pages/AdminPage';
 import Workspace from './pages/Workspace';
 import Loans from './pages/Loans';
 import Recruit from './pages/Recruit';
@@ -46,6 +46,8 @@ import { CskhQuickButton } from './components/workspace/CskhQuickButton';
 import CareAutomationRunner from './modules/cskh/CareAutomationRunner';
 import LaborReminderRunner from './pages/market/sources/LaborReminderRunner';
 import SessionGate from './components/session/SessionGate';
+import ModuleKeys from './components/shortcuts/ModuleKeys';
+import LockScreen from './components/shortcuts/LockScreen';
 import ReleaseUpdatePrompt from './components/ReleaseUpdatePrompt';
 import { VoiceRecorderProvider } from './components/voice/VoiceRecorderProvider';
 import { OFFICE_PAGES, isOfficePage } from './modules/office-rental/pages';
@@ -68,7 +70,7 @@ const LEGACY_SALE_PAGE = 'crm-sales';
 /** Tuyển dụng đang tắt (featureFlags.ts): link cũ #/recruit/… và form ứng tuyển #/apply/… quay về Dashboard. */
 const readApplyLink = (hash: string) => (RECRUIT_ENABLED ? parseApplyHash(hash) : null);
 
-const PAGES: Page[] = ['dashboard', 'overview', 'clients', 'client-detail', 'branches', 'finance', 'market', 'reports', 'users', 'history', 'crm-dash', 'crm-board', 'crm-leads', 'crm-prods', 'crm-deal', 'crm-pipeline', 'admin-settings', 'workspace', 'loans', 'legal', ...(RECRUIT_ENABLED ? ['recruit' as Page] : []), ...OFFICE_PAGES];
+const PAGES: Page[] = ['dashboard', 'overview', 'clients', 'client-detail', 'branches', 'finance', 'market', 'reports', 'crm-dash', 'crm-board', 'crm-leads', 'crm-prods', 'crm-deal', 'crm-pipeline', 'settings', 'workspace', 'loans', 'legal', ...(RECRUIT_ENABLED ? ['recruit' as Page] : []), ...OFFICE_PAGES];
 
 function Toast({ message }: { message: string }) {
   if (!message) return null;
@@ -121,6 +123,11 @@ function AppInner() {
       window.history.replaceState(null, '', `#/crm-leads/sale${parts[1] ? `/${parts[1]}` : ''}`);
       return 'crm-leads';
     }
+    // Lịch sử / Phân quyền / Users nay là các mục trong Cài đặt
+    if (LEGACY_SETTINGS_PAGES[parts[0]]) {
+      window.history.replaceState(null, '', `#/settings/${LEGACY_SETTINGS_PAGES[parts[0]]}`);
+      return 'settings';
+    }
     if (!RECRUIT_ENABLED && (parts[0] === 'recruit' || parts[0] === 'apply')) {
       window.history.replaceState(null, '', '#/dashboard');
       return 'dashboard';
@@ -136,6 +143,10 @@ function AppInner() {
     if (saved === LEGACY_SALE_PAGE) {
       window.history.replaceState(null, '', '#/crm-leads/sale');
       return 'crm-leads';
+    }
+    if (saved && LEGACY_SETTINGS_PAGES[saved]) {
+      window.history.replaceState(null, '', `#/settings/${LEGACY_SETTINGS_PAGES[saved]}`);
+      return 'settings';
     }
     return saved && PAGES.includes(saved as Page) ? (saved as Page) : 'dashboard';
   });
@@ -489,9 +500,7 @@ function AppInner() {
           <Market marketSurveys={marketSurveys} competitors={competitors} marketZones={marketZones} marketLeads={marketLeads} clients={clients} laborHistory={laborHistory} onRefresh={async () => { await Promise.all([loadMarket(), loadClients()]); }} toast={toast} />
         )}
         {page === 'reports' && <Reports clients={clients} laborHistory={laborHistory} />}
-        {page === 'users' && <UserManagement toast={toast} />}
-        {page === 'history' && <History toast={toast} onReload={loadClients} initialTab={historyTab} onInitialTabConsumed={clearHistoryTab} />}
-        {page === 'admin-settings' && <AdminPage toast={toast} />}
+        {page === 'settings' && <Settings toast={toast} onReload={loadClients} historyTab={historyTab} onHistoryTabConsumed={clearHistoryTab} />}
         {page === 'loans' && <Loans toast={toast} />}
         {page === 'recruit' && user && canAccess(user.role, page, rolePermissions) && <Recruit clients={clients} toast={toast} />}
         {isOfficePage(page) && user && canAccess(user.role, page, rolePermissions) && (
@@ -551,6 +560,8 @@ function AppInner() {
         )}
       </div>
       <Toast message={toastMsg} />
+      {/* Phím tắt: giữ ⌘⌥ (Ctrl+Alt) hiện bảng chuyển mục */}
+      <ModuleKeys currentPage={page} onNavigate={navigateTop} />
       {user && <UpcomingDatesReminder userId={user.id} />}
       {/* Lần mở app đầu tiên mỗi ngày: việc quá hạn / hôm nay, nhất là hợp đồng cần báo khách */}
       {user && <DailyAttentionAlert userId={user.id} clients={clients} onOpenWorkspace={() => navigateTop('workspace')} onOpenFinance={() => navigateTop('finance')} />}
@@ -564,7 +575,7 @@ function AppInner() {
       {user && canAccess(user.role, 'crm-leads', rolePermissions) && <CskhQuickButton clients={clients} toast={toast} onNavigate={navigate} />}
       {/* Admin: cảnh báo nhân viên xoá nhiều / sửa hàng loạt (migration 218) — hiện khi đăng nhập */}
       {user.role === 'admin' && canAccess(user.role, 'history', rolePermissions) && (
-        <DataGuardLoginAlert onOpenAlerts={() => { setHistoryTab('alerts'); navigateTop('history'); }} />
+        <DataGuardLoginAlert onOpenAlerts={() => { setHistoryTab('alerts'); setBackCtx(null); setPageRaw('settings'); window.history.pushState(null, '', '#/settings/history'); }} />
       )}
       {/* Admin: popup ngay khi nhân viên dùng chữ ký / con dấu làm giấy tờ (migration 219) */}
       {user.role === 'admin' && <StampAlertWatcher />}
@@ -582,6 +593,8 @@ export default function App() {
       <ReleaseUpdatePrompt />
       {/* Hết phiên đăng nhập → popup nhập mã 4 số, dùng tiếp tại chỗ (migration 236) */}
       <SessionGate />
+      {/* Khóa tay (⌘⌥L) — che cả app cho tới khi nhập mã 4 số */}
+      <LockScreen />
     </AuthProvider>
   );
 }

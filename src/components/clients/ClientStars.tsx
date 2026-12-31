@@ -87,7 +87,7 @@ export function ClientStarPicker({ value, onChange, readOnly = false, busy = fal
         })}
       </span>
       {withLabel && (
-        <span className="text-[11.5px] font-medium whitespace-nowrap" style={{ color: shown ? '#555' : '#9CA3AF' }}>{label}</span>
+        <span className="text-[11.5px] font-medium whitespace-nowrap" style={{ color: shown ? 'var(--app-text-2)' : '#9CA3AF' }}>{label}</span>
       )}
     </span>
   );

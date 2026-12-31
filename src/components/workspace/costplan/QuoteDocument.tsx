@@ -78,7 +78,7 @@ export default function QuoteDocument({ view, images, layout = DEFAULT_LAYOUT, s
   const boxes = stampBoxes(layout, SIGN_BOX);
 
   return (
-    <div style={{ width: A4_W, height: f < 1 ? A4_H : undefined, minHeight: A4_H, overflow: f < 1 ? 'hidden' : undefined, background: '#fff' }}>
+    <div className="theme-light" style={{ width: A4_W, height: f < 1 ? A4_H : undefined, minHeight: A4_H, overflow: f < 1 ? 'hidden' : undefined, background: '#fff' }}>
     <div ref={innerRef} style={{ width: f < 1 ? A4_W / f : A4_W, transform: f < 1 ? `scale(${f})` : undefined, transformOrigin: 'top left', minHeight: f < 1 ? undefined : A4_H, boxSizing: 'border-box', padding: '34px 50px 30px', background: '#fff', color: INK, fontFamily: FONT_DOC, fontSize: 12.5, lineHeight: 1.45, position: 'relative' }}>
       {/* Đầu trang: logo + thông tin công ty */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, paddingBottom: 10, borderBottom: `2.5px solid ${NAVY}` }}>

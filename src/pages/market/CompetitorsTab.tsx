@@ -18,6 +18,7 @@ import { deriveSupplyFromCompanies } from './supplierLink';
 import { shortId, expandId } from '../../hooks/useHashSubRoute';
 import { useSlashSearch, matchesSearch } from '../../hooks/useSlashSearch';
 import SearchBox from '../../components/SearchBox';
+import CoverImage from '../../components/CoverImage';
 import { type CompetitorLinkType, fetchLinkTypes, addLinkType, deleteLinkType, reorderLinkTypes, getLinkUrl, iconForLinkKey } from './competitorLinks';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
@@ -338,7 +339,7 @@ export default function CompetitorsTab({ marketZones, marketSurveys, competitors
                     tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${(ctx.raw as number).toLocaleString('vi-VN')}₫` } },
                   },
                   scales: {
-                    x: { ticks: { font: { size: 10 }, callback: (v) => Number(v).toLocaleString('vi-VN') }, grid: { color: '#F0EEE9' } },
+                    x: { ticks: { font: { size: 10 }, callback: (v) => Number(v).toLocaleString('vi-VN') }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}
@@ -368,7 +369,7 @@ export default function CompetitorsTab({ marketZones, marketSurveys, competitors
                     tooltip: { callbacks: { label: (ctx) => `${ctx.raw as number > 0 ? '+' : ''}${ctx.raw}% so với TT` } },
                   },
                   scales: {
-                    x: { ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: '#F0EEE9' } },
+                    x: { ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}
@@ -391,7 +392,7 @@ export default function CompetitorsTab({ marketZones, marketSurveys, competitors
                   indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                   plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} đối thủ` } } },
                   scales: {
-                    x: { ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: '#F0EEE9' } },
+                    x: { ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}
@@ -433,7 +434,7 @@ export default function CompetitorsTab({ marketZones, marketSurveys, competitors
                   indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                   plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${(ctx.raw as number).toLocaleString('vi-VN')} LĐ` } } },
                   scales: {
-                    x: { ticks: { font: { size: 10 } }, grid: { color: '#F0EEE9' } },
+                    x: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}
@@ -641,7 +642,7 @@ export default function CompetitorsTab({ marketZones, marketSurveys, competitors
               <div key={c.id} onClick={() => openCompetitor(c)} className="bg-white border border-[#E8E7E2] rounded-[12px] overflow-hidden cursor-pointer hover:border-blue-300 hover:shadow-sm transition">
                 {c.image_url ? (
                   <div className="h-32 w-full overflow-hidden bg-gray-100">
-                    <img
+                    <CoverImage
                       src={c.image_url}
                       alt={c.company_name}
                       className={`w-full h-full ${c.image_fit === 'contain' ? 'object-contain' : 'object-cover'}`}

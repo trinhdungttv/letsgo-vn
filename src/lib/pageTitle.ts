@@ -22,6 +22,7 @@ const TITLES: Partial<Record<Page, string>> = {
   'crm-leads': 'CSKH',
   'crm-prods': 'Sản phẩm',
   'crm-deal': 'Deal',
+  settings: 'Cài đặt',
   'admin-settings': 'Phân quyền & Tài khoản',
   users: 'Quản lý Users',
 };

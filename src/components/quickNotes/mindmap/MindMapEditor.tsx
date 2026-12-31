@@ -998,7 +998,7 @@ export default function MindMapEditor(props: MindMapEditorProps) {
   ];
 
   return (
-    <div ref={rootRef} className="relative flex flex-col h-full min-h-0 w-full" style={{ background: theme.bg }}>
+    <div ref={rootRef} className="theme-light relative flex flex-col h-full min-h-0 w-full" style={{ background: theme.bg }}>
       {toolbar}
       {timelineOpen && (
         <Suspense fallback={null}>

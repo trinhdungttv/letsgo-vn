@@ -57,7 +57,7 @@ export function GateDocument({ doc, images }: { doc: GateDoc; images: GateImages
   });
 
   return (
-    <div style={{ width: PAGE_W, minHeight: PAGE_H, padding: `${PAD_T}px ${PAD_X}px`, boxSizing: 'border-box', background: '#fff', color: '#000', fontFamily: FONT }}>
+    <div className="theme-light" style={{ width: PAGE_W, minHeight: PAGE_H, padding: `${PAD_T}px ${PAD_X}px`, boxSizing: 'border-box', background: '#fff', color: '#000', fontFamily: FONT }}>
       <div style={{ border: `${THICK}px solid #000`, boxSizing: 'border-box', width: cw }}>
         {/* Đầu trang: logo · tên pháp nhân · địa chỉ · điện thoại (cỡ / vị trí theo doc.header — giống hệt file Excel) */}
         <div data-pdf-block style={{ position: 'relative', display: 'flex', borderBottom: `${MEDIUM}px solid #000`, height: pt(g.padTop + g.nameH + 2 * g.lineH + g.tail) }}>

@@ -1,46 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
-import { Home, Gauge, Briefcase, Building2, Building, DollarSign, MapPin, BarChart3, Users, LogOut, LayoutDashboard, UserCircle2, Package, ChevronRight, ChevronsLeft, ChevronsRight, Network, History, Settings, Landmark, UserPlus } from 'lucide-react';
+import { Building, LogOut, ChevronRight, ChevronsLeft, ChevronsRight, Settings, MoreHorizontal, SlidersHorizontal } from 'lucide-react';
 import type { Page } from '../lib/types';
 import { useAuth, canAccess } from '../lib/auth';
 import { getAppLogoUrl } from '../lib/appSettings';
 import { OFFICE_ICON, OFFICE_NAV, OFFICE_MODULE_ENABLED, isOfficePage } from '../modules/office-rental/pages';
 import { ICON_TILE } from './workspace/wsTheme';
+import { ThemeQuickButton } from './ThemeControl';
+import { isMac } from '../lib/moduleKeys';
+import { MAIN_ITEMS, MORE_ITEMS, useHiddenPages, type NavItem } from '../lib/menuItems';
 
 interface SidebarProps {
   currentPage: Page;
   onNavigate: (page: Page) => void;
 }
 
-const NAV_ITEMS: { page: Page; label: string; icon: React.ReactNode }[] = [
-  { page: 'dashboard', label: 'Dashboard', icon: <Home size={16} /> },
-  { page: 'overview', label: 'Tổng quan', icon: <Gauge size={16} /> },
-  { page: 'workspace', label: 'Workspace', icon: <Briefcase size={16} /> },
-  { page: 'clients', label: 'Khách hàng', icon: <Building2 size={16} /> },
-  { page: 'recruit', label: 'Tuyển dụng', icon: <UserPlus size={16} /> },
-  { page: 'branches', label: 'Chi Nhánh', icon: <Building size={16} /> },
-  { page: 'finance', label: 'Tài chính', icon: <DollarSign size={16} /> },
-  { page: 'market', label: 'Thị trường', icon: <MapPin size={16} /> },
-  { page: 'reports', label: 'Báo cáo', icon: <BarChart3 size={16} /> },
-  { page: 'loans', label: 'Khoan vay', icon: <Landmark size={16} /> },
-  { page: 'history', label: 'Lịch sử', icon: <History size={16} /> },
-];
-
-const CRM_ITEMS: { page: Page; label: string; icon: React.ReactNode }[] = [
-  { page: 'crm-dash',     label: 'Dashboard',   icon: <LayoutDashboard size={16} /> },
-  { page: 'crm-pipeline', label: 'BD Pipeline', icon: <Network size={16} /> },
-  { page: 'crm-leads',    label: 'CSKH',        icon: <UserCircle2 size={16} /> },
-  // Mạng lưới Sale nay là tệp "Sale / CTV" bên trong CSKH (nút chuyển tệp ở đầu trang, chỉ admin)
-  { page: 'crm-prods',    label: 'Sản phẩm',   icon: <Package size={16} /> },
-];
-
-const CRM_PAGES: Page[] = ['crm-dash', 'crm-board', 'crm-leads', 'crm-prods', 'crm-deal', 'crm-pipeline'];
-
-const ADMIN_ITEMS: { page: Page; label: string; icon: React.ReactNode }[] = [
-  { page: 'admin-settings', label: 'Phân quyền & Tài khoản', icon: <Settings size={16} /> },
-  { page: 'users',          label: 'Quản lý Users',          icon: <Users size={16} /> },
-];
-
-const ADMIN_PAGES: Page[] = ['admin-settings', 'users'];
+// Người chỉ mở được vài trang (vd Ban Điều Hành) thì hiện thẳng hết, không cần "Khác"
+const FLAT_LIMIT = MAIN_ITEMS.length;
 
 const IDLE_TIMEOUT = 5_000; // auto-collapse sidebar after 5s of no interaction
 
@@ -49,7 +24,7 @@ const ROW = 'flex items-center gap-2.5 w-full rounded-[8px] text-left transition
 const ROW_ON = 'bg-black/[0.06] font-medium';
 const ROW_OFF = 'hover:bg-black/[0.04]';
 
-function NavRow({ label, icon, active, collapsed, title, accent = 'text-[#0071E3]', onClick }: {
+function NavRow({ label, icon, active, collapsed, title, accent = 'text-[#0071E3]', sub, open, onClick }: {
   label: string;
   icon: React.ReactNode;
   active: boolean;
@@ -57,30 +32,22 @@ function NavRow({ label, icon, active, collapsed, title, accent = 'text-[#0071E3
   title?: string;
   /** Màu icon khi đang chọn (Văn phòng Orient dùng cam để tách khỏi mảng lao động) */
   accent?: string;
+  /** Hàng con của "Khác" / "Văn phòng Orient" — thụt vào */
+  sub?: boolean;
+  /** Hàng nhóm: đang mở hay đóng (hiện mũi tên) */
+  open?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       onClick={onClick}
       title={collapsed ? (title ?? label) : undefined}
-      className={`${ROW} h-8 text-[13px] text-[#1D1D1F] ${active ? ROW_ON : ROW_OFF} ${collapsed ? 'justify-center px-0' : 'px-2.5'}`}
+      className={`${ROW} h-8 text-[13px] text-[#1D1D1F] ${active ? ROW_ON : ROW_OFF} ${collapsed ? 'justify-center px-0' : sub ? 'pl-6 pr-2.5' : 'px-2.5'}`}
+      aria-expanded={open}
     >
       <span className={`shrink-0 ${active ? accent : 'text-[#86868B]'}`}>{icon}</span>
       {!collapsed && <span className="flex-1 truncate">{label}</span>}
-    </button>
-  );
-}
-
-function SectionHeader({ label, open, collapsed, onToggle }: { label: string; open: boolean; collapsed: boolean; onToggle: () => void }) {
-  // Thu gọn: không có chỗ cho tiêu đề → chỉ một đường kẻ mảnh ngăn nhóm
-  if (collapsed) return <div className="mx-1.5 my-2 border-t border-black/[0.06]" />;
-  return (
-    <button
-      onClick={onToggle}
-      className="flex items-center gap-1 w-full px-2.5 pt-4 pb-1 text-left text-[11px] font-semibold text-[#86868B] hover:text-[#6E6E73] transition-colors"
-    >
-      <span className="flex-1 truncate">{label}</span>
-      <ChevronRight size={12} className={`text-[#AEAEB2] transition-transform duration-200 ${open ? 'rotate-90' : ''}`} />
+      {!collapsed && open !== undefined && <ChevronRight size={12} className={`text-[#AEAEB2] transition-transform duration-200 ${open ? 'rotate-90' : ''}`} />}
     </button>
   );
 }
@@ -89,14 +56,12 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
   const { user, logout, rolePermissions } = useAuth();
   const role = user?.role || 'kinhdoanh';
   const activeP = (currentPage === 'client-detail' ? 'clients' : currentPage) as Page;
-  const isCrmActive = CRM_PAGES.includes(currentPage);
-  const isAdminActive = ADMIN_PAGES.includes(currentPage);
   const isOfficeActive = isOfficePage(currentPage);
-  const [crmOpen, setCrmOpen] = useState(isCrmActive);
   const [officeOpen, setOfficeOpen] = useState(isOfficeActive);
-  const [adminOpen, setAdminOpen] = useState(isAdminActive);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const { hidden } = useHiddenPages(user?.username);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -127,14 +92,37 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
     scheduleCollapse();
   };
 
+  // ⌘ \ (Ctrl \) ẩn / hiện menu — chỉ máy tính, điện thoại dùng thanh dưới
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'Backslash' && window.innerWidth >= 768) {
+        e.preventDefault();
+        toggleCollapsed();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const handleNavigate = (page: Page) => {
     onNavigate(page);
     scheduleCollapse();
   };
 
-  const hasCRM = CRM_ITEMS.some(item => canAccess(role, item.page, rolePermissions));
-  const hasAdmin = ADMIN_ITEMS.some(item => canAccess(role, item.page, rolePermissions));
-  const hasOffice = OFFICE_MODULE_ENABLED && OFFICE_NAV.some(item => canAccess(role, item.page, rolePermissions));
+  const allowed = (items: NavItem[]) => items.filter(item => canAccess(role, item.page, rolePermissions));
+  const mainAllowed = allowed(MAIN_ITEMS);
+  const moreAllowed = allowed(MORE_ITEMS);
+  const flat = mainAllowed.length + moreAllowed.length <= FLAT_LIMIT;
+  const shown = (items: NavItem[]) => items.filter(item => !hidden.includes(item.page));
+  const mainItems = shown(flat ? [...mainAllowed, ...moreAllowed] : mainAllowed);
+  const moreItems = shown(flat ? [] : moreAllowed);
+  const navActive = (page: Page) => activeP === page || (currentPage === 'crm-deal' && page === 'crm-dash') || (currentPage === 'crm-board' && page === 'crm-dash');
+  const isMoreActive = moreItems.some(item => navActive(item.page));
+  const officeItems = OFFICE_MODULE_ENABLED ? OFFICE_NAV.filter(item => canAccess(role, item.page, rolePermissions)) : [];
+  const officeHidden = hidden.includes('office');
+  // Đi tới một trang trong nhóm (kể cả từ link trong app) thì tự mở nhóm đó
+  useEffect(() => { if (isMoreActive) setMoreOpen(true); }, [isMoreActive]);
+  useEffect(() => { if (isOfficeActive) setOfficeOpen(true); }, [isOfficeActive]);
 
   // Chữ cái đầu của tên gọi (từ cuối trong họ tên tiếng Việt) cho ô avatar
   const initial = (user?.full_name || user?.username || '').trim().split(/\s+/).pop()?.charAt(0).toUpperCase() || '?';
@@ -164,7 +152,7 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
       <div className="px-2 pb-1 shrink-0">
         <button
           onClick={toggleCollapsed}
-          title={collapsed ? 'Hiện menu' : 'Ẩn menu'}
+          title={`${collapsed ? 'Hiện menu' : 'Ẩn menu'} (${isMac() ? '⌘' : 'Ctrl'} \\)`}
           className={`${ROW} h-7 text-[12px] text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/[0.04] ${collapsed ? 'justify-center px-0' : 'px-2.5'}`}
         >
           {collapsed ? <ChevronsRight size={15} /> : <><ChevronsLeft size={15} /><span>Ẩn menu</span></>}
@@ -172,48 +160,44 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
       </div>
 
       <nav className="flex-1 px-2 pb-2 overflow-y-auto no-scrollbar space-y-px">
-        {NAV_ITEMS.filter(item => canAccess(role, item.page, rolePermissions)).map(item => (
+        {mainItems.map(item => (
           <NavRow
             key={item.page}
             label={item.label}
             icon={item.icon}
-            active={activeP === item.page}
+            active={navActive(item.page)}
             collapsed={collapsed}
             onClick={() => handleNavigate(item.page)}
           />
         ))}
 
-        {/* CRM Module section */}
-        {hasCRM && (
+        {/* Văn phòng Orient — mảng cho thuê văn phòng, tách biệt dữ liệu với cung ứng lao động (chỉ admin).
+            Một mục duy nhất; bấm vào mở trang Tổng quan VP và xổ các trang con. */}
+        {officeItems.length > 0 && !officeHidden && (
           <>
-            <SectionHeader label="CRM Module" open={crmOpen} collapsed={collapsed} onToggle={() => setCrmOpen(!crmOpen)} />
-            {(collapsed || crmOpen) && CRM_ITEMS.filter(item => canAccess(role, item.page, rolePermissions)).map(item => (
-              <NavRow
-                key={item.page}
-                label={item.label}
-                icon={item.icon}
-                active={activeP === item.page || (currentPage === 'crm-deal' && item.page === 'crm-board')}
-                collapsed={collapsed}
-                onClick={() => handleNavigate(item.page)}
-              />
-            ))}
-          </>
-        )}
-
-        {/* Văn phòng Orient — mảng cho thuê văn phòng, tách biệt dữ liệu với cung ứng lao động (chỉ admin) */}
-        {hasOffice && (
-          <>
-            <SectionHeader label="Văn phòng Orient" open={officeOpen} collapsed={collapsed} onToggle={() => setOfficeOpen(!officeOpen)} />
-            {(collapsed || officeOpen) && OFFICE_NAV.filter(item => canAccess(role, item.page, rolePermissions)).map(item => {
+            <NavRow
+              label="Văn phòng Orient"
+              icon={<Building size={16} />}
+              active={isOfficeActive && (collapsed || !officeOpen)}
+              collapsed={collapsed}
+              open={officeOpen}
+              accent="text-[#FF9500]"
+              onClick={() => {
+                if (officeOpen && !collapsed) { setOfficeOpen(false); return; }
+                setOfficeOpen(true);
+                if (!isOfficeActive) handleNavigate(officeItems[0].page);
+              }}
+            />
+            {!collapsed && officeOpen && officeItems.map(item => {
               const Icon = OFFICE_ICON[item.page];
               return (
                 <NavRow
                   key={item.page}
+                  sub
                   label={item.label}
                   icon={<Icon size={16} />}
                   active={currentPage === item.page}
                   collapsed={collapsed}
-                  title={`Văn phòng Orient · ${item.label}`}
                   accent="text-[#FF9500]"
                   onClick={() => handleNavigate(item.page)}
                 />
@@ -222,22 +206,39 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
           </>
         )}
 
-        {/* Admin section */}
-        {hasAdmin && (
+        {moreItems.length > 0 && (
           <>
-            <SectionHeader label="Admin" open={adminOpen} collapsed={collapsed} onToggle={() => setAdminOpen(!adminOpen)} />
-            {(collapsed || adminOpen) && ADMIN_ITEMS.filter(item => canAccess(role, item.page, rolePermissions)).map(item => (
+            <NavRow
+              label="Khác"
+              icon={<MoreHorizontal size={16} />}
+              active={isMoreActive && (collapsed || !moreOpen)}
+              collapsed={collapsed}
+              open={moreOpen}
+              onClick={() => setMoreOpen(o => !o)}
+            />
+            {!collapsed && moreOpen && moreItems.map(item => (
               <NavRow
                 key={item.page}
+                sub
                 label={item.label}
                 icon={item.icon}
-                active={activeP === item.page}
+                active={navActive(item.page)}
                 collapsed={collapsed}
                 onClick={() => handleNavigate(item.page)}
               />
             ))}
           </>
         )}
+
+        {!collapsed && (
+          <button
+            onClick={() => { window.location.hash = '#/settings/menu'; scheduleCollapse(); }}
+            className={`${ROW} h-7 px-2.5 text-[12px] text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/[0.04]`}
+          >
+            <SlidersHorizontal size={14} /> Tuỳ chỉnh menu
+          </button>
+        )}
+
       </nav>
 
       <div className="shrink-0 px-2 py-2 border-t border-black/[0.06]">
@@ -254,6 +255,18 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
               <div className="text-[11px] text-[#86868B] truncate">{user?.role}</div>
             </div>
           )}
+        </div>
+        {/* Cài đặt có biểu tượng riêng ở đáy, kèm nút Mặt trời / Mặt trăng đổi nhanh */}
+        <div className={`flex items-center gap-1 ${collapsed ? 'flex-col' : ''}`}>
+          <button
+            onClick={() => handleNavigate('settings')}
+            title="Cài đặt"
+            aria-current={currentPage === 'settings' ? 'page' : undefined}
+            className={`${ROW} h-7 text-[12px] ${currentPage === 'settings' ? `${ROW_ON} text-[#1D1D1F]` : 'text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/[0.04]'} ${collapsed ? 'justify-center px-0' : 'flex-1 px-2.5'}`}
+          >
+            <Settings size={14} className={currentPage === 'settings' ? 'text-[#0071E3]' : ''} /> {!collapsed && 'Cài đặt'}
+          </button>
+          <ThemeQuickButton />
         </div>
         <button
           onClick={logout}

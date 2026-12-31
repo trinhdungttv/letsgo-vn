@@ -56,6 +56,8 @@ import ZoneCompetitors from './ZoneCompetitors';
 import { useSlashSearch, matchesSearch } from '../../hooks/useSlashSearch';
 import SearchBox from '../../components/SearchBox';
 import MapLinkHint from '../../components/MapLinkHint';
+import CoverImage from '../../components/CoverImage';
+import ImageUploadButton from '../../components/ImageUploadButton';
 
 function normalizeZoneName(s: string): string {
   return s
@@ -730,9 +732,10 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
                     className="text-[12.5px] flex-1 min-w-0 truncate px-2 py-1 rounded border border-transparent hover:border-gray-200 focus:border-blue-400 outline-none bg-transparent focus:bg-[#F9F9F7]" />
                   {editForm.image_url && (
                     <div className="w-8 h-8 rounded overflow-hidden border border-gray-200 shrink-0">
-                      <img src={editForm.image_url} alt="" className="w-full h-full object-cover" />
+                      <CoverImage compact src={editForm.image_url} className="w-full h-full object-cover" />
                     </div>
                   )}
+                  <ImageUploadButton key={selected.id} onUploaded={url => setEditForm(f => f && ({ ...f, image_url: url, image_pos_x: 50, image_pos_y: 50 }))} />
                 </div>
               </div>
               {editForm.image_url && (
@@ -760,7 +763,7 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
                       style={editForm.image_fit === 'contain' ? undefined : { touchAction: 'none' }}
                       className={`h-36 w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100 ${editForm.image_fit === 'contain' ? '' : draggingImg ? 'cursor-grabbing' : 'cursor-grab'}`}
                     >
-                      <img
+                      <CoverImage
                         src={editForm.image_url}
                         alt=""
                         draggable={false}
@@ -1017,7 +1020,7 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
                 indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw}% lấp đầy` } } },
                 scales: {
-                  x: { min: 0, max: 100, ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: '#F0EEE9' } },
+                  x: { min: 0, max: 100, ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                 },
               }}
@@ -1046,7 +1049,7 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
                   } } },
                 },
                 scales: {
-                  x: { min: 0, ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: '#F0EEE9' } },
+                  x: { min: 0, ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                 },
               }}
@@ -1079,8 +1082,8 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
                   } } },
                 },
                 scales: {
-                  x: { min: 0, max: 5.5, title: { display: true, text: 'Mức tiềm năng (★)', font: { size: 10 } }, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: '#F0EEE9' } },
-                  y: { min: 0, title: { display: true, text: 'Thị phần hiện tại (%)', font: { size: 10 } }, ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: '#F0EEE9' } },
+                  x: { min: 0, max: 5.5, title: { display: true, text: 'Mức tiềm năng (★)', font: { size: 10 } }, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: 'rgba(128,128,128,0.16)' } },
+                  y: { min: 0, title: { display: true, text: 'Thị phần hiện tại (%)', font: { size: 10 } }, ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                 },
               }}
             />
@@ -1108,7 +1111,7 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
                 indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                  x: { ticks: { font: { size: 10 } }, grid: { color: '#F0EEE9' } },
+                  x: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                 },
               }}
@@ -1154,7 +1157,7 @@ export default function ZonesTab({ marketZones, marketSurveys, competitors, mark
               </button>
               {z.image_url ? (
                 <div className="h-36 w-full overflow-hidden bg-gray-100">
-                  <img src={z.image_url} alt={z.name} className={`w-full h-full ${z.image_fit === 'contain' ? 'object-contain' : 'object-cover'}`} style={{ objectPosition: `${z.image_pos_x ?? 50}% ${z.image_pos_y ?? 50}%` }} />
+                  <CoverImage src={z.image_url} alt={z.name} className={`w-full h-full ${z.image_fit === 'contain' ? 'object-contain' : 'object-cover'}`} style={{ objectPosition: `${z.image_pos_x ?? 50}% ${z.image_pos_y ?? 50}%` }} />
                 </div>
               ) : (
                 <div className="h-36 w-full bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">

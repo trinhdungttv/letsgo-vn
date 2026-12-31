@@ -687,7 +687,7 @@ export interface Quote {
   referral_terms?: { minDays: number; guaranteeDays: number } | null;
 }
 
-export type Page = 'dashboard' | 'overview' | 'clients' | 'client-detail' | 'branches' | 'finance' | 'market' | 'reports' | 'users' | 'history' | 'crm-dash' | 'crm-board' | 'crm-leads' | 'crm-prods' | 'crm-deal' | 'crm-pipeline' | 'admin-settings' | 'workspace' | 'loans'
+export type Page = 'dashboard' | 'overview' | 'clients' | 'client-detail' | 'branches' | 'finance' | 'market' | 'reports' | 'users' | 'history' | 'crm-dash' | 'crm-board' | 'crm-leads' | 'crm-prods' | 'crm-deal' | 'crm-pipeline' | 'admin-settings' | 'workspace' | 'loans' | 'settings'
   // Tuyển dụng (module recruit — migration 180)
   | 'recruit'
   // Pháp lý (Workspace → nút "Pháp lý" — migration 201)

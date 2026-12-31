@@ -22,6 +22,7 @@ const PAGE_LABEL: Partial<Record<Page, string>> = {
   'crm-pipeline': 'Pipeline',
   'admin-settings': 'Phân quyền',
   users: 'Users',
+  settings: 'Cài đặt',
 };
 
 function pageLabel(p: Page): string {

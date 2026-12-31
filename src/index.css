@@ -579,3 +579,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .qn-peek, .qn-pop, .qn-rec-pulse { animation: none; }
 }
+
+/* ── Giao diện tối (bảng màu: scripts/postcss-theme.js) ─────────────────── */
+/* Bản đồ (ảnh nền, nhãn, khung bật lên) luôn sáng như trước */
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-tooltip:not(.kcs-label),
+html.dark .leaflet-control { color: #1d1d1f; }

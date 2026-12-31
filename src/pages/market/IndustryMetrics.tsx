@@ -183,7 +183,7 @@ export default function IndustryMetrics({ industryId, toast }: Props) {
                 plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 10, boxHeight: 10 } } },
                 scales: {
                   x: { ticks: { font: { size: 10 } }, grid: { display: false } },
-                  y: { position: 'left', ticks: { font: { size: 9.5 } }, grid: { color: '#F0EEE9' } },
+                  y: { position: 'left', ticks: { font: { size: 9.5 } }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   y1: { position: 'right', ticks: { font: { size: 9.5 } }, grid: { display: false } },
                 },
               }}

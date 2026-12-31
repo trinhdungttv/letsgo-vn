@@ -598,7 +598,7 @@ export default function Dashboard({ clients, laborHistory, managerHistory, onOpe
     scales: {
       x: { grid: { display: false }, ticks: { font: { size: 10 } } },
       y: {
-        grid: { color: '#f3f4f6' },
+        grid: { color: 'rgba(128,128,128,0.16)' },
         ticks: {
           font: { size: 10 },
           callback: (v: number | string) => isCurrency ? formatCurrency(Number(v)) : Number(v).toLocaleString(),
@@ -1069,7 +1069,7 @@ export default function Dashboard({ clients, laborHistory, managerHistory, onOpe
                   plugins: { legend: { display: false }, tooltip: { callbacks: { title: ([item]) => `Ngày ${item.label}`, label: (item) => `${item.raw} khách hàng` } } },
                   scales: {
                     x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0 } },
-                    y: { grid: { color: '#f3f4f6' }, ticks: { font: { size: 10 }, stepSize: 1 }, beginAtZero: true },
+                    y: { grid: { color: 'rgba(128,128,128,0.16)' }, ticks: { font: { size: 10 }, stepSize: 1 }, beginAtZero: true },
                   },
                 }}
               />

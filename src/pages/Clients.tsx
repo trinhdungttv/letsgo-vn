@@ -9,7 +9,7 @@ import { usePayrollStaffs } from '../hooks/usePayrollStaffs';
 import { useBranchData } from '../hooks/useBranchData';
 import { useAllBranchStaffs } from '../hooks/useAllBranchStaffs';
 import type { Client, LaborHistoryEntry, MarketZone, Manager, ClientManagerHistory } from '../lib/types';
-import { getMonthLast, recentMonths, statusPill, formatDate, daysUntil, getCurrentWeekLabel, recentWeekLabels, nextWeekLabels, weekLabelFull, weekLabelsForMonth, prevWeekLabel, recentLaborCounts } from '../lib/format';
+import { getMonthLast, recentMonths, statusPill, formatDate, daysUntil, getCurrentWeekLabel, recentWeekLabels, nextWeekLabels, weekLabelFull, weekLabelsForMonth, prevWeekLabel } from '../lib/format';
 import { branchOf, branchOptions, resolveBranchByLegacyText } from '../lib/branchRef';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
@@ -17,13 +17,10 @@ import ServiceChangeModal from '../components/clients/ServiceChangeModal';
 import { logActivity } from '../lib/audit';
 import { downloadClientTemplate, parseClientExcel } from '../lib/clientImport';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { HealthScoreRing } from '../components/clients/HealthScoreRing';
-import { ChurnBadge } from '../components/clients/ChurnBadge';
 import BulkCompanyMediaModal from './market/BulkCompanyMediaModal';
 import CompanyDatesQuickModal from '../components/clients/CompanyDatesQuickModal';
 import AddClientModal from '../components/clients/AddClientModal';
 import { CycleTrack } from '../components/clients/CycleTrack';
-import { calcHealthScore, detectChurnRisk } from '../utils/healthScore';
 import { anchorDay, dayLabel, isDynamicDay } from '../utils/timelineDays';
 import { formatSuspensionDate, suspendedDuration, suspensionLabel, shortMonth, todayISO, isActiveInMonth, suspensionDate } from '../utils/suspension';
 import ServiceTypeBadge from '../components/ServiceTypeBadge';
@@ -262,10 +259,6 @@ export default function Clients({
     }
     if (quickFilter === 'unpaid') return (c.prog_cutoff || false) && !(c.paid_this_month || false);
     if (quickFilter === 'shortage') return (c.min_workers || 0) > 0 && (c.current_workers || 0) < (c.min_workers || 0);
-    if (quickFilter === 'churn') {
-      const hist = recentLaborCounts(laborHistory[c.id] || []);
-      return detectChurnRisk(hist) !== null;
-    }
     return true;
   });
 
@@ -360,10 +353,6 @@ export default function Clients({
     const d = Math.round((new Date(c.contract_end).getTime() - Date.now()) / 86400000);
     return d >= 0 && d <= 30;
   }).length;
-  const churnClients = activeClients.filter(c => {
-    const hist = recentLaborCounts(laborHistory[c.id] || []);
-    return detectChurnRisk(hist) !== null;
-  });
   const unpaidCount = activeClients.filter(c => c.prog_cutoff && !c.paid_this_month).length;
   // Số công ty theo từng mức sao (trên KH đang hợp tác) — hiện cạnh nút lọc sao
   const starCounts = { 3: 0, 2: 0, 1: 0, none: 0 } as Record<ClientStar | 'none', number>;
@@ -383,30 +372,6 @@ export default function Clients({
       setStarBusy(null);
     }
   };
-  const allScores = activeClients.map(c => {
-    const hist = recentLaborCounts(laborHistory[c.id] || []);
-    // Phân nhánh theo loại hình dịch vụ.
-    if (c.service_type === 'recruitment') {
-      return calcHealthScore({
-        serviceType: 'recruitment',
-        overdueInvoiceCount: 0, // Dữ liệu invoice không tải ở đây — dùng 0 làm mặc định.
-        unpaidInvoiceCount: 0,
-        contractEnd: c.contract_end || '',
-        lastContactDate: '',
-      }).total;
-    }
-    return calcHealthScore({
-      serviceType: 'leasing',
-      currentWorkers: c.current_workers || 0,
-      minWorkers: c.min_workers || 0,
-      paidThisMonth: c.paid_this_month || false,
-      progCutoff: c.prog_cutoff || false,
-      contractEnd: c.contract_end || '',
-      lastContactDate: '',
-      workerHistory: hist,
-    }).total;
-  });
-  const avgHealth = allScores.length > 0 ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : 0;
 
   const loadBulkWeekData = async (week: string) => {
     const prevWeek = prevWeekLabel(week);
@@ -1125,14 +1090,6 @@ export default function Clients({
           </div>
         )}
 
-        {/* Churn Banner */}
-        {churnClients.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-4 md:px-5 py-2 bg-red-50 border-b border-red-200 text-[11.5px]">
-            <span className="text-red-600 font-semibold">⚠ Churn Risk:</span>
-            <span className="text-red-700 font-medium">{churnClients.slice(0, 3).map(c => c.name).join(', ')}{churnClients.length > 3 ? ` +${churnClients.length - 3} khác` : ''}</span>
-            <span className="text-gray-500">— lao động giảm liên tiếp. Cần xử lý ngay.</span>
-          </div>
-        )}
 
         {/* Incomplete info banner */}
         {incompleteClients.length > 0 && (
@@ -1155,20 +1112,10 @@ export default function Clients({
             <div className="text-[20px] font-bold text-[#1D4ED8] leading-tight mt-1">{totalWorkers.toLocaleString()}</div>
             <div className="text-[10px] text-[#9CA3AF] mt-0.5">lao động</div>
           </div>
-          <div className="flex-1 min-w-[120px] bg-[#F9F9F7] border border-[#E8E7E2] rounded-lg px-3 py-2">
-            <div className="text-[9.5px] text-[#9CA3AF] font-medium uppercase tracking-wide">Health Score TB</div>
-            <div className="text-[20px] font-bold leading-tight mt-1" style={{ color: avgHealth >= 75 ? '#059669' : avgHealth >= 50 ? '#D97706' : '#DC2626' }}>{avgHealth}</div>
-            <div className="text-[10px] text-[#9CA3AF] mt-0.5">trên 100 điểm</div>
-          </div>
           <div className="flex-1 min-w-[120px] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2">
             <div className="text-[9.5px] text-[#9CA3AF] font-medium uppercase tracking-wide">HĐ Sắp Hết Hạn</div>
             <div className="text-[20px] font-bold text-[#D97706] leading-tight mt-1">{expiringCount}</div>
             <div className="text-[10px] text-[#9CA3AF] mt-0.5">trong 30 ngày</div>
-          </div>
-          <div className="flex-1 min-w-[120px] bg-[#FFF5F5] border border-[#FECACA] rounded-lg px-3 py-2">
-            <div className="text-[9.5px] text-[#9CA3AF] font-medium uppercase tracking-wide">Churn Risk</div>
-            <div className="text-[20px] font-bold text-[#DC2626] leading-tight mt-1">{churnClients.length}</div>
-            <div className="text-[10px] text-[#9CA3AF] mt-0.5">cần xử lý</div>
           </div>
           <div className="flex-1 min-w-[120px] bg-[#F9F9F7] border border-[#E8E7E2] rounded-lg px-3 py-2">
             <div className="text-[9.5px] text-[#9CA3AF] font-medium uppercase tracking-wide">Chưa Thanh Toán</div>
@@ -1215,7 +1162,6 @@ export default function Clients({
               { key: 'expiring',   label: '⏰ Sắp hết HĐ', count: expiringCount },
               { key: 'unpaid',     label: '💸 Chưa TT',    count: unpaidCount },
               { key: 'shortage',   label: '👷 Thiếu LĐ',   count: activeClients.filter(c => (c.min_workers||0) > 0 && (c.current_workers||0) < (c.min_workers||0)).length },
-              { key: 'churn',      label: '🚨 Churn Risk',  count: churnClients.length },
               { key: 'suspended',  label: '🚫 Ngưng HT',   count: suspendedClients.length },
             ].map(f => (
               <button
@@ -1272,11 +1218,6 @@ export default function Clients({
                 const minW = c.min_workers || 0;
                 const curW = c.current_workers || 0;
                 const underMin = minW > 0 && curW < minW;
-                const wHistory = recentLaborCounts(laborHistory[c.id] || []);
-                const hs = c.service_type === 'recruitment'
-                  ? calcHealthScore({ serviceType: 'recruitment', overdueInvoiceCount: 0, unpaidInvoiceCount: 0, contractEnd: c.contract_end || '', lastContactDate: '' })
-                  : calcHealthScore({ serviceType: 'leasing', currentWorkers: curW, minWorkers: minW, paidThisMonth: c.paid_this_month || false, progCutoff: c.prog_cutoff || false, contractEnd: c.contract_end || '', lastContactDate: '', workerHistory: wHistory });
-                const churnLevel = c.service_type === 'recruitment' ? null : detectChurnRisk(wHistory);
                 const zone = (c.industrial_zones || [])[0];
                 const hasBranch = !!branchOf(c, branches);
                 return (
@@ -1292,7 +1233,6 @@ export default function Clients({
                         <span className="text-[14px] font-semibold text-[#111] truncate">{c.name}</span>
                         <ClientStarBadge star={clientStarOf(c)} className="shrink-0" />
                         <ServiceTypeBadge type={c.service_type} className="shrink-0" />
-                        <ChurnBadge level={churnLevel} />
                       </div>
                       <div className="text-[12px] text-[#777] truncate mt-0.5">
                         {hasBranch ? branchNameOfClient(c) : <span className="text-amber-600 font-medium">⚠ Chưa gán CN</span>}
@@ -1325,7 +1265,6 @@ export default function Clients({
                         )}
                       </div>
                     </div>
-                    <HealthScoreRing score={hs.total} />
                   </button>
                 );
               })}
@@ -1357,13 +1296,12 @@ export default function Clients({
                   {col('status') && <th className="text-left px-3 py-2 text-[11.5px] text-[#888] font-medium bg-[#F9F9F7] whitespace-nowrap">TT</th>}
                   {col('payroll_staff') && <th className="text-left px-3 py-2 text-[11.5px] text-[#888] font-medium bg-[#F9F9F7] whitespace-nowrap">NS Tính lương</th>}
                   <th className="text-left px-3 py-2 text-[11.5px] text-[#888] font-medium bg-[#F9F9F7] whitespace-nowrap">Margin</th>
-                  <th className="text-left px-3 py-2 text-[11.5px] text-[#888] font-medium bg-[#F9F9F7] whitespace-nowrap">Health</th>
                   {isAdmin && <th className="text-left px-3 py-2 text-[11.5px] text-[#888] font-medium bg-[#F9F9F7] whitespace-nowrap"></th>}
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={11} className="text-center py-8 text-[#aaa]">Không có dữ liệu</td></tr>
+                  <tr><td colSpan={10} className="text-center py-8 text-[#aaa]">Không có dữ liệu</td></tr>
                 ) : filtered.map(c => {
                   const delta = getDelta(c.id);
                   const d = daysUntil(c.contract_end);
@@ -1372,27 +1310,6 @@ export default function Clients({
                   const curW = c.current_workers || 0;
                   const underMin = minW > 0 && curW < minW;
                   const isWarn = c.status === 'warn' || c.status === 'danger';
-                  const wHistory = recentLaborCounts(laborHistory[c.id] || []);
-                  const hs = c.service_type === 'recruitment'
-                    ? calcHealthScore({
-                        serviceType: 'recruitment',
-                        overdueInvoiceCount: 0,
-                        unpaidInvoiceCount: 0,
-                        contractEnd: c.contract_end || '',
-                        lastContactDate: '',
-                      })
-                    : calcHealthScore({
-                        serviceType: 'leasing',
-                        currentWorkers: c.current_workers || 0,
-                        minWorkers: c.min_workers || 0,
-                        paidThisMonth: c.paid_this_month || false,
-                        progCutoff: c.prog_cutoff || false,
-                        contractEnd: c.contract_end || '',
-                        lastContactDate: '',
-                        workerHistory: wHistory,
-                      });
-                  // detectChurnRisk chỉ áp dụng cho leasing.
-                  const churnLevel = c.service_type === 'recruitment' ? null : detectChurnRisk(wHistory);
 
                   return (
                     <tr key={c.id}
@@ -1436,7 +1353,6 @@ export default function Clients({
                                 )
                               )}
                               <ServiceTypeBadge type={c.service_type} editable onDoubleClick={e => { e.stopPropagation(); if (isAdmin) setServiceModalClient(c); }} />
-                              <ChurnBadge level={churnLevel} />
                               <button
                                 onClick={e => {
                                   e.stopPropagation();
@@ -1711,9 +1627,6 @@ export default function Clients({
                           );
                         })()}
                       </td>
-                      <td className="px-3 py-2">
-                        <HealthScoreRing score={hs.total} />
-                      </td>
                       {isAdmin && (
                         <td className="px-3 py-2">
                           <div className="flex items-center gap-1">
@@ -1759,10 +1672,6 @@ export default function Clients({
               {filtered.length === 0 ? (
                 <div className="col-span-full text-center py-8 text-[#aaa]">Không có dữ liệu</div>
               ) : filtered.map(c => {
-                const wHistory = recentLaborCounts(laborHistory[c.id] || []);
-                const hs = c.service_type === 'recruitment'
-                  ? calcHealthScore({ serviceType: 'recruitment', overdueInvoiceCount: 0, unpaidInvoiceCount: 0, contractEnd: c.contract_end || '', lastContactDate: '' })
-                  : calcHealthScore({ serviceType: 'leasing', currentWorkers: c.current_workers || 0, minWorkers: c.min_workers || 0, paidThisMonth: c.paid_this_month || false, progCutoff: c.prog_cutoff || false, contractEnd: c.contract_end || '', lastContactDate: '', workerHistory: wHistory });
                 const minW = c.min_workers || 0;
                 const curW = c.current_workers || 0;
                 const underMin = minW > 0 && curW < minW;
@@ -1788,7 +1697,6 @@ export default function Clients({
                           <div className="text-[11px] text-[#888] truncate">{branchNameOfClient(c)}{zone ? ` · ${zone}` : ''}</div>
                           {c.industry && <div className="text-[10.5px] text-[#aaa] truncate mt-0.5">{c.industry}</div>}
                         </div>
-                        <HealthScoreRing score={hs.total} size="sm" />
                       </div>
                       <div className="flex items-center justify-between mt-2 text-[11.5px]">
                         <span className={underMin ? 'text-red-600 font-medium' : 'text-[#555]'}>{curW} LĐ{minW > 0 ? ` / tối thiểu ${minW}` : ''}</span>

@@ -64,7 +64,7 @@ const DOC_STATUS_LABEL: Record<string, string> = Object.fromEntries(DOC_STATUS_S
 
 const C = {
   blue: '#1D4ED8', green: '#059669', red: '#DC2626', gray: '#9CA3AF',
-  coral: '#D85A30', grid: '#F0EEE9',
+  coral: '#D85A30', grid: 'rgba(128,128,128,0.16)',
 };
 
 export default function Reports({ clients, laborHistory }: ReportsProps) {

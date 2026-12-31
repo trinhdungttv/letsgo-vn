@@ -442,7 +442,7 @@ export default function IndustryTab({ clients, marketLeads, marketSurveys, compe
                   indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                   plugins: { legend: { display: false } },
                   scales: {
-                    x: { ticks: { font: { size: 10 } }, grid: { color: '#F0EEE9' } },
+                    x: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,0.16)' } },
                     y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                   },
                 }}
@@ -613,7 +613,7 @@ export default function IndustryTab({ clients, marketLeads, marketSurveys, compe
                   plugins: { legend: { position: 'top', labels: { font: { size: 10.5 }, boxWidth: 10, boxHeight: 10 } } },
                   scales: {
                     x: { ticks: { font: { size: 10 }, maxRotation: 40, minRotation: 0 }, grid: { display: false } },
-                    y: { ticks: { font: { size: 10 }, stepSize: 1 }, grid: { color: '#F0EEE9' } },
+                    y: { ticks: { font: { size: 10 }, stepSize: 1 }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   },
                 }}
               />
@@ -635,7 +635,7 @@ export default function IndustryTab({ clients, marketLeads, marketSurveys, compe
                 indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                  x: { ticks: { font: { size: 10 } }, grid: { color: '#F0EEE9' } },
+                  x: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   y: { ticks: { font: { size: 10.5 } }, grid: { display: false } },
                 },
               }}
@@ -709,8 +709,8 @@ export default function IndustryTab({ clients, marketLeads, marketSurveys, compe
                   } } },
                 },
                 scales: {
-                  x: { title: { display: true, text: 'Dự án tìm hiểu', font: { size: 10 } }, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: '#F0EEE9' } },
-                  y: { title: { display: true, text: 'KH hợp tác', font: { size: 10 } }, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: '#F0EEE9' } },
+                  x: { title: { display: true, text: 'Dự án tìm hiểu', font: { size: 10 } }, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: 'rgba(128,128,128,0.16)' } },
+                  y: { title: { display: true, text: 'KH hợp tác', font: { size: 10 } }, ticks: { font: { size: 10 }, stepSize: 1, precision: 0 }, grid: { color: 'rgba(128,128,128,0.16)' } },
                 },
               }}
             />
@@ -744,7 +744,7 @@ export default function IndustryTab({ clients, marketLeads, marketSurveys, compe
                   plugins: { legend: { display: false } },
                   scales: {
                     x: { ticks: { font: { size: 10 }, maxRotation: 30 }, grid: { display: false } },
-                    y: { ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: '#F0EEE9' } },
+                    y: { ticks: { font: { size: 10 }, callback: (v) => v + '%' }, grid: { color: 'rgba(128,128,128,0.16)' } },
                   },
                 }}
               />

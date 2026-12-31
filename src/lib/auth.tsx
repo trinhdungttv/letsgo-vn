@@ -250,6 +250,8 @@ function meetingLevelRaw(role: string, rolePermissions?: RolePermission[]): 'ful
 export const SALE_PAGE = 'crm-sales';
 
 export function canAccess(role: string, page: string, rolePermissions?: RolePermission[]): boolean {
+  // Cài đặt: ai cũng vào được (giao diện, menu); các mục bên trong tự kiểm quyền — xem pages/Settings.tsx
+  if (page === 'settings') return true;
   // Tổng quan: chưa chạy migration 218 (chưa có dòng quyền) → admin + Ban Điều Hành vẫn vào được
   if (page === 'overview' && !rolePermissions?.some(p => p.module === OVERVIEW_MODULE)) {
     return (FALLBACK_RULES[role] || []).includes('overview');

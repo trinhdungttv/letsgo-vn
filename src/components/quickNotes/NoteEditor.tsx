@@ -539,7 +539,7 @@ export default function NoteEditor(props: NoteEditorProps) {
 
   if (variant === 'card') {
     return (
-      <div className="flex h-full rounded-[18px] overflow-hidden shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_24px_60px_-16px_rgba(0,0,0,0.38)]"
+      <div className="theme-light flex h-full rounded-[18px] overflow-hidden shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_24px_60px_-16px_rgba(0,0,0,0.38)]"
         style={{ background: pal.paper, color: pal.ink }}>
         <div className="w-9 shrink-0 flex flex-col items-center gap-3 pt-2.5 pb-4" style={{ background: pal.strip }}>
           {isMap ? (
@@ -554,5 +554,5 @@ export default function NoteEditor(props: NoteEditorProps) {
       </div>
     );
   }
-  return <div className="flex h-full" style={{ background: pal.paper, color: pal.ink }}>{main}</div>;
+  return <div className="theme-light flex h-full" style={{ background: pal.paper, color: pal.ink }}>{main}</div>;
 }
